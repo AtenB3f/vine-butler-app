@@ -304,3 +304,18 @@ env.json
 
 # Android 업로드 키스토어
 /key/
+
+# task-feature·task-perf 흐름의 스크린샷·영상·측정 기록 (PR 전 삭제)
+/test/screenshots/
+/test/recordings/
+/test/perf/
+
+# 골든 테스트 실패 시 생기는 diff 이미지
+/test/goldens/failures/
+
+# 세션 작업 기록 (.claude/rules/worklog.md, 이 컴퓨터에만 보관)
+/.claude/worklog/
+
+# 공부 노트 (.claude/docs/study/README.md, 이 컴퓨터에만 보관)
+/.claude/docs/study/*
+!/.claude/docs/study/README.md

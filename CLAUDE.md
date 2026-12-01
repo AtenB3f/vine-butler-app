@@ -152,10 +152,36 @@ dart run build_runner build --delete-conflicting-outputs
 ## 코딩 규칙
 
 Dart 코드를 작성·수정하기 전에 아래 문서를 확인할 것 (해당 경로 파일을 다룰 때 자동 로드되지만, 새 파일만 만들 때는 직접 읽기)
-- `.claude/rules/dart-style.md`: 파일/네이밍, 상수·변수 위치, if문, 개행, 주석
+- `.claude/rules/dart-style.md`: 파일/네이밍, 상수·변수 위치, if문, 개행, 주석(작성 금지), 디버그 로그
 - `.claude/rules/presentation.md`: 위젯, 상태관리(Riverpod), 네비게이션, 라우팅(go_router)
-- `.claude/ui_patterns.md`: UI 작업 패턴 (레이아웃, 컴포넌트, VM Action, 네비게이션)
-- `.claude/rules/git.md`: PR 머지 커밋 메시지
+- `.claude/rules/ui-patterns.md`: UI 작업 패턴 (화면 파일 구성, 컴포넌트, VM Action, 네비게이션)
+- `.claude/rules/git.md`: 모든 작업 타입 공통 브랜치·커밋·PR 생성·머지 규칙
+- `.claude/rules/testing.md`: 테스트 종류(유닛·통합·디자인 스펙·골든)별 작성 방식, 공통 파일 위치·목업 데이터·fake
+- `.claude/rules/worklog.md`: 세션 작업 기록과 반복 패턴 집계 (모든 세션이 마칠 때 기록)
+
+## 작업 타입
+
+새 채팅(메인 세션)을 시작하면 첫 응답에서 아래 작업 타입 중 무엇을 할지 묻고, 고른 타입의 skill을 불러 그 순서대로 진행할 것
+- 첫 메시지에 타입이 이미 드러나 있거나 `/task-*`를 불렀으면 묻지 않음
+- 다른 세션이 시작한 사이드 세션(서브 세션)은 묻지 않고 받은 brief대로 진행
+- 진행 중 다른 타입이 더 맞으면 전환할지 물어볼 것
+
+| 번호 | 작업 타입 | skill | 상태 |
+|---|---|---|---|
+| 1 | 아이디어 기획 및 사전조사 | `task-idea` | 작성 |
+| 2 | 기능 추가 및 수정 | `task-feature` | 작성 |
+| 3 | 성능 개선 | `task-perf` | 작성 |
+| 4 | 리팩토링 | `task-refactor` | 작성 |
+| 5 | git, 빌드 및 배포 관리 | `task-release` | 초안 (사용자 검토 전) |
+| 6 | 에이전트 규칙 업데이트 및 하네스 엔지니어링 | `task-harness` (사용자 호출 전용) | 작성 |
+| 7 | 포트폴리오 | `task-portfolio` (로컬 전용, git 제외) | 작성 |
+| 8 | 기타 | 없음 (자유 대화) | 흐름 없음 |
+
+- 흐름 문서는 `.claude/skills/<skill>/SKILL.md`. 흐름을 고치거나 새 타입을 추가할 때는 이 표도 함께 갱신
+- 8번 기타는 정해진 순서 없이 자유롭게 대화하고, 이 파일의 지침만 따름. 대화가 1~7번 작업으로 이어지면 그 타입으로 전환할지 물어볼 것
+- 6번은 사용자가 `/task-harness`로 부르고 승인할 때만 진행. 다른 작업 중 반복 패턴을 발견하면 알리고 제안만 할 것
+- 7번은 이 세션의 skill 목록에 `task-portfolio`가 있을 때만 진행. 없으면(worktree 등 skill이 없는 폴더) 진행하지 말고, 원래 저장소 폴더에서 새 채팅을 열어 달라고 안내할 것
+- 사이드 채팅에서 공부한 내용은 원래 저장소 폴더의 `.claude/docs/study/`에 모음 (git 제외, 위치·형식은 그 폴더의 `README.md`)
 
 ## Claude에게 주는 지침
 
@@ -167,7 +193,7 @@ Dart 코드를 작성·수정하기 전에 아래 문서를 확인할 것 (해�
 
 ### 하지 말아야 할 것
 - 요청하지 않은 기능 추가 / 리팩터링 금지
-- 함수 안 코드 한 줄씩 설명하는 주석 금지 (작성 기준은 `.claude/rules/dart-style.md`의 "주석" 참고)
+- AI가 주석을 새로 쓰는 것 금지, 사용자가 쓴 기존 주석은 그대로 둠 (`.claude/rules/dart-style.md`의 "주석" 참고)
 - `// TODO`, `// FIXME` 남기고 작업 마무리 금지
 
 ### 응답 스타일
