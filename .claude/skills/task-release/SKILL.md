@@ -53,3 +53,4 @@ description: 작업 타입 5. git, 빌드 및 배포 관리. 버전 올리기, �
 - `CLAUDE.md`의 "현재 상태"(플랫폼별 출시 상태)가 바뀌었으면 갱신한다
 - 문서 변경 커밋은 `.claude/rules/git.md` 커밋 규칙대로 사용자 승인 후 진행한다
 - `.claude/rules/worklog.md`대로 작업 기록을 남기고 반복 패턴을 집계한다 (문서에 없는 같은 방식이 3회 이상이면 사용자에게 알림)
+  - 이 작업은 새 세션 하나에서 진행하므로, 기록 front matter에 `dart run tool/harness_eval.dart session <세션 id>` 출력(토큰·진행 시간·비용·허락·계획 수정·자동 실행 등)을 붙여 넣는다 (`.claude/rules/worklog.md`의 "대화 기록에서 뽑는 값")

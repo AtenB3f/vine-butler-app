@@ -14,6 +14,11 @@ disable-model-invocation: true
 - 작업 기록 형식과 위치: `.claude/rules/worklog.md`
 
 ## 6-1. 기록 분석
+- 지표 표를 가장 먼저 보여 준다
+  - `dart run tool/harness_eval.dart`를 실행해 출력 표를 그대로 보여 준다 (방법·한계는 `.claude/rules/worklog.md`의 "지표 집계")
+  - 지난 `harness:` 구간과 비교해 좋아지거나 나빠진 지표, 늘어난 수정 분류를 짚는다. 세션이 5개 미만인 구간은 "경향"이라고 밝힌다
+  - `corrections`가 큰 세션 1~2개는 대화 기록과 대조해 자가 기록이 맞는지 확인하고, 다르면 사용자에게 알린다 (기록 파일은 사용자 승인 후 고침)
+  - "확인 필요" 목록이 있으면 함께 보여 준다
 - 읽을 것
   - `.claude/worklog/patterns.md`, `.claude/worklog/sessions/` (경로는 `.claude/rules/worklog.md`의 명령으로 구함)
   - 메모리: `~/.claude/projects/<폴더>/memory/` — 원래 폴더와 worktree 폴더마다 따로 있으므로 이 저장소에 해당하는 폴더를 모두 확인
@@ -23,6 +28,7 @@ disable-model-invocation: true
   - 반복 패턴 표: 패턴 / 횟수 / 근거 세션 / 반영 후보 위치 (CLAUDE.md·rules·skill·hook) / 추천 이유
   - 메모리에만 있는 규칙 목록: 저장소 문서로 옮길 후보
   - 문서와 실제 작업이 어긋난 곳: 문서가 낡았거나 지켜지지 않는 규칙
+  - 지표로 본 우선순위: 많이 나온 수정 분류(예: `규칙 위반`이 많으면 hook 강제, `문서 없음`이 많으면 문서 추가)와 자주 막힌 hook 규칙
 - 문서 대신 hook·스크립트로 강제하는 게 나은 항목은 따로 표시한다 (예: 매번 실행해야 하는 검사)
 
 ## 6-2. 반영할 항목 선택
@@ -48,4 +54,20 @@ disable-model-invocation: true
 
 ## 6-6. 마무리
 - 반영한 패턴의 `patterns.md` 상태를 `문서화됨`으로 바꾼다
-- 사용자가 머지했다고 알리면 `.claude/rules/git.md`의 "PR 머지 후"대로 진행한 뒤 이 대화의 작업이 끝난 것으로 본다
+- 이번에 반영한 항목과 기대하는 지표 변화(예: `규칙 위반` 감소)를 사용자에게 알린다. 아래 태그를 붙인 커밋부터 다음 구간이 시작되고, 다음 `/task-harness`에서 6-1 표로 결과를 확인한다
+- 사용자가 머지했다고 알리면 `.claude/rules/git.md`의 "PR 머지 후"대로 진행한 뒤, 아래 "하네스 버전 태그"를 붙이고 이 대화의 작업이 끝난 것으로 본다
+
+### 하네스 버전 태그
+하네스를 바꾼 PR이 머지될 때마다 `main`의 머지 커밋에 `harness/vX.Y` 태그를 붙인다. 앱 버전(`pubspec.yaml`)과는 따로 센다.
+- 번호 규칙
+  - `X`: 작업 흐름이 바뀜 (작업 타입 추가·삭제, skill 단계 순서 변경, hook이 새로 막는 규칙)
+  - `Y`: 흐름은 그대로이고 규칙·문서만 추가·수정
+  - 문구 정리·오타만 고친 PR은 태그를 붙이지 않는다
+  - 첫 태그는 `harness/v1.0`
+- 진행
+  - 마지막 태그를 확인한다: `git fetch --tags && git tag -l 'harness/v*' --sort=-v:refname | head -1`
+  - 머지 커밋을 확인한다: `git fetch origin main && git log origin/main -1 --format='%h %s'` (제목이 이번 PR의 머지 커밋인지 확인)
+  - 다음 번호와 이유(`X`/`Y` 중 무엇에 해당하는지)를 사용자에게 제안하고 **승인받은 뒤** 실행한다
+    - `git tag -a harness/vX.Y <머지 커밋> -m "<PR 제목> (#PR번호)"`
+    - `git push origin harness/vX.Y`
+- 이미 push한 태그는 지우거나 옮기지 않는다. 번호를 잘못 붙였으면 사용자에게 알리고 다음 PR에서 바로잡는다
