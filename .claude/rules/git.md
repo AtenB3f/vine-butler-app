@@ -1,6 +1,37 @@
 # Git 규칙
 
-## PR 머지
+모든 작업 타입(`task-*` skill)이 공통으로 따르는 규칙. skill에는 작업별로 다른 부분(브랜치 접두어, PR 본문에 넣을 표 등)만 쓰고, 나머지는 이 문서를 따른다.
+
+## 브랜치
+- `main`에서 만든다
+- 이름: `<접두어>/<주제>`, 주제는 영문 kebab-case (예: `feature/photo-viewer`, `perf/property-list-query`)
+  - `feature/`: 기능 추가·수정 / `fix/`: 버그 수정 / `perf/`: 성능 개선 / `refactor/`: 리팩토링 / `chore/`: 설정·빌드 / `harness/`: 에이전트 규칙·하네스 / `test/`: 테스트 정리
+- 만들기 전에 같은 작업물이 있는지 확인한다 (`git branch -a`, `git worktree list`, 커밋 안 한 변경)
+- 다른 채팅이 같은 폴더를 쓰고 있으면 `git switch`·`git stash`·`git reset` 대신 `git worktree add`로 옆 폴더에 만들고 그 폴더에서 작업한다
+  - `git worktree add -b <브랜치> ../vine-butler-app-<주제> origin/main`
+  - upstream이 `origin/main`으로 잡히므로 `git branch --unset-upstream`으로 해제하고, 첫 push는 `git push -u origin <브랜치>`
+
+## 커밋
+- 사용자가 승인한 커밋 계획대로만 커밋한다
+- 메시지: `type: 한글 설명` 한 줄, 마침표 없음, 본문·`Co-Authored-By` 같은 trailer 없음
+  - `type`: `feat` / `fix` / `perf` / `refactor` / `docs` / `test` / `chore` / `harness`
+  - `harness`: 에이전트 규칙·하네스 변경 (`CLAUDE.md`, `.claude/`의 rules·skills·hooks·settings)
+- Dart 코드를 바꿨으면 커밋 전 `flutter analyze` 통과
+- 이번 작업에서 바꾼 파일만 `git add` 한다 (`git add -A`·`git add .` 금지)
+
+## PR 생성
+- 생성 전 임시 기록 파일을 지운다: `test/screenshots/`, `test/recordings/`, `test/perf/`
+- push 후 `gh pr create --base main`
+- 제목: `type: 한글 설명` (커밋 메시지와 같은 형식)
+- 본문은 한국어로 아래 4개 섹션만 쓴다
+  - `## 변경 내용`: 무엇을 왜 바꿨는지
+  - `## 테스트`: 실행한 테스트와 결과 (skill이 정한 표가 있으면 여기에 넣음)
+  - `## 관련 문서`: ADR, `docs/roadmap/v<버전>.md`
+  - `## 확인 필요`: 사용자가 직접 확인할 항목 (실기기 테스트, 스토어 정책 등)
+- **AI는 PR을 merge하지 않는다.** 머지는 사용자가 한다
+- AI 작성 표시(`Generated with Claude Code` 등)를 넣지 않는다 (`.claude/settings.json`의 `attribution`으로도 꺼 둠)
+
+## PR 머지 (사용자가 머지할 때)
 - 머지 방식은 merge commit (squash·rebase 머지 사용 안 함)
 - 머지 커밋 제목은 `type: 한글 설명 (#PR번호)` 형식, 본문은 비움
   - `type`·설명은 PR 제목과 같게 씀. 예: `feat: 매물 상세 사진 크게 보기 (#6)`
@@ -8,3 +39,14 @@
 - `gh`로 머지할 때: `gh pr merge <번호> --merge --subject "type: 한글 설명 (#번호)" --body ""`
 - 웹에서 머지할 때: Merge pull request → 입력창 첫 줄을 위 형식으로 수정 → Confirm merge
 - 이미 머지된 커밋 메시지는 고치지 않음 (main 기록 재작성·force push 필요)
+
+## PR 머지 후
+사용자가 "머지했어"처럼 머지를 알리면 진행한다 (머지는 GitHub에서 일어나 hook으로 감지할 수 없음)
+- `gh pr view <번호> --json state,mergedAt`으로 실제로 `MERGED`인지 확인한다. 아니면 사용자에게 알리고 멈춘다
+- 사용자가 남긴 코멘트를 읽는다 (봇 코멘트 제외)
+  - 일반·리뷰 코멘트: `gh pr view <번호> --comments`
+  - 줄 단위 리뷰 코멘트: `gh api repos/{owner}/{repo}/pulls/<번호>/comments`
+- 코멘트 중 나중에 할 일만 추려 목록으로 보여 준다. 할 일이 없으면(승인·감사 인사 등) 기록하지 않고 끝낸다
+- 넣을 버전은 **매번 사용자에게 묻는다**. 승인받으면 `docs/roadmap/v<버전>.md`에 `- [ ] 내용 (#PR번호)`로 추가한다
+- 로드맵 수정을 어느 브랜치에 커밋할지(다음 작업 브랜치에 포함 / `docs/` 브랜치로 PR) 사용자에게 묻고, "커밋" 규칙대로 커밋한다 (`docs:`)
+- 작업 브랜치·worktree 정리는 `task-release` 5-6을 따른다
