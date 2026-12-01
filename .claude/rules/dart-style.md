@@ -12,6 +12,12 @@ paths:
 - 클래스명: `PascalCase`
 - 변수·함수명: `camelCase`
 - 상수: `camelCase` (Dart 관례 따름, `SCREAMING_SNAKE` 사용 안 함)
+- bool 변수·필드·getter: `is~`로 통일 (`can~`·`has~`·`should~` 대신)
+  - 예: `canResize` → `isResizable`, `isVisible`, `isCompleted`
+- VM Action factory 이름: 간결한 동사원형, 필요하면 동사원형 + 명사
+  - 예: `search`, `select`, `next`, `reset` / `changePrice`, `selectTransactionType`, `togglePropertyType`
+  - 명사형·진행형 금지 (`filtering` → `filter`)
+  - Action 구조(sealed·private 하위 클래스·factory)는 `.claude/rules/ui-patterns.md` 4장
 
 ## 상수·변수 위치
 - 클래스 안 **두 곳 이상의 메서드에서 함께 쓰는 값만** 클래스 필드(`static const`/`static final` 등)로 꺼냄
@@ -68,21 +74,18 @@ switch (action) {
 ```
 
 ## 주석
-- 함수 안에서 코드 한 줄 한 줄이 무엇을 하는지 설명하는 주석은 쓰지 않음 (이름으로 충분함)
-- 코드만 봐서는 의미를 알 수 없는 값(외부 API 오류 코드, 매직 넘버, 외부 규격·제약 등)은 함수/클래스 위에 `///` 문서 주석으로 설명
-- 작성 형식
-  - 첫 줄: 대상을 명사형 한 줄로 (마침표 없음). 예: `/// 도로명주소 API의 errorCode 처리 함수`
-  - 다음 줄은 빈 `///`
-  - 값 목록은 `` /// - `값`: 짧은 의미 `` 형태, 값 순서대로 정렬, 마침표 없음
-  - 출처·조건 같은 보충은 같은 줄 괄호 안에 씀. 예: `(좌표제공 API 문서 기준)`
-  - 코드로 읽을 수 있는 처리 방식(어떤 예외를 던지는지 등)은 주석에 반복하지 않음
+- AI는 코드를 작성·수정할 때 주석을 새로 쓰지 않음 (`//`·`///` 모두). 의미는 이름으로 드러냄
+- 필요한 설명(외부 API 오류 코드, 매직 넘버, 구현 방식 등)은 주석 대신 답변으로 함
+- 예외: 동작에 필요한 지시문만 허용 (`// ignore: <린트>`, `// ignore_for_file: <린트>`)
+- 사용자가 쓴 기존 주석은 지우거나 고치지 않고 그대로 둠 (사용자가 요청할 때만 수정)
+
+## 디버그 로그
+- 로그가 필요한 클래스(예: `GeocodeApi`)에서 `debugPrint('[태그] ...')`를 직접 호출하고 `if (kDebugMode)`로 감쌈
+  - `debugPrint`는 릴리즈 빌드에서도 출력되므로 `kDebugMode` 가드 필수
+  - 태그 예: `[API]`, `[PERF]`
+- dio `LogInterceptor`, 로그 함수 주입 파라미터, 별도 로거 클래스는 만들지 않음
 
 ```dart
-/// 도로명주소 API의 errorCode 처리 함수
-///
-/// - `E0001`: 승인되지 않은 키
-/// - `E0005`: 검색어가 입력되지 않음
-/// - `E0007`: 짧은 시간에 요청이 몰림 (좌표제공 API 문서 기준)
-/// - `-999`: 시스템 에러
+if (kDebugMode) { debugPrint('[API] geocode: $query'); }
 ```
 

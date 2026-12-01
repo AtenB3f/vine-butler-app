@@ -42,4 +42,4 @@ paths:
   해당 라우트의 `.location`을 사용 (예: `FindPropertyRoute().location`)
 
 ## 기타
-- UI 작업 패턴(레이아웃, 컴포넌트, VM Action, 네비게이션 등)은 `.claude/ui_patterns.md` 참고
+- UI 작업 패턴(화면 파일 구성, 컴포넌트, VM Action, 네비게이션 등)은 `.claude/rules/ui-patterns.md` 참고
