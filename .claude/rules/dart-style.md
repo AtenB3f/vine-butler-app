@@ -82,7 +82,7 @@ switch (action) {
 ## 디버그 로그
 - 로그가 필요한 클래스(예: `GeocodeApi`)에서 `debugPrint('[태그] ...')`를 직접 호출하고 `if (kDebugMode)`로 감쌈
   - `debugPrint`는 릴리즈 빌드에서도 출력되므로 `kDebugMode` 가드 필수
-  - 태그 예: `[API]`, `[PERF]`
+  - 태그는 대문자 (예: `[API]`, `[PERF]`, `[UPDATE]`)
 - dio `LogInterceptor`, 로그 함수 주입 파라미터, 별도 로거 클래스는 만들지 않음
 
 ```dart

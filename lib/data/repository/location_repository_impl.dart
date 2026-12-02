@@ -25,7 +25,7 @@ class LocationRepositoryImpl implements LocationRepository {
 
       return (latitude: position.latitude, longitude: position.longitude);
     } catch (error) {
-      if (kDebugMode) { debugPrint('[Location] $error'); }
+      if (kDebugMode) { debugPrint('[LOCATION] $error'); }
 
       return null;
     }
