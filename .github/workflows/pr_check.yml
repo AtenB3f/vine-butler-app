@@ -1,0 +1,46 @@
+# PR 검사: analyze·test·build_runner 생성 파일 최신 여부
+# - main으로 가는 PR이 열리거나 push될 때 실행
+# - API 키(Secrets) 사용 안 함
+name: PR Check
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.2
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Check generated files
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          if ! git diff --exit-code --stat; then
+            echo "::error::build_runner 결과가 커밋에 반영되지 않았습니다. 로컬에서 build_runner를 실행해 생성 파일을 커밋하세요."
+            exit 1
+          fi
