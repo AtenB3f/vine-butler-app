@@ -310,8 +310,9 @@ env.json
 /test/recordings/
 /test/perf/
 
-# 골든 테스트 실패 시 생기는 diff 이미지
-/test/goldens/failures/
+# 골든 테스트 (리팩토링 중 로컬에서만 쓰는 도구, 기준 이미지·diff·테스트 코드 모두 git 제외)
+/test/goldens/
+/test/**/*_golden_test.dart
 
 # 세션 작업 기록 (.claude/rules/worklog.md, 이 컴퓨터에만 보관)
 /.claude/worklog/

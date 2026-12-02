@@ -15,7 +15,8 @@ description: 작업 타입 3. 성능 개선. 메모리 사용량, DB 접근 속�
   - 개선 지표 = 전·후 평균 비교 (변화량과 변화율 %)
 - 측정 기록 위치 (모두 gitignore 대상, 3-7에서 삭제)
   - 측정값·로그: `test/perf/<yyyyMMdd>_<브랜치명>_<항목>.md` (브랜치명의 `/`는 `-`로 바꿈)
-  - 스크린샷: `test/screenshots/`, 영상: `test/recordings/` (대상·명령·이름은 `.claude/rules/testing.md`의 "5. 화면 기록", 작업 중인 컴퓨터에서 실행할 수 있는 플랫폼만)
+  - 프로파일러 그래프 스크린샷: `test/perf/<yyyyMMdd>_<브랜치명>_<항목>.png`
+  - 앱 화면 스크린샷: `test/screenshots/`, 영상: `test/recordings/` (대상·명령·이름은 `.claude/rules/testing.md`의 "6. 화면 기록", 작업 중인 컴퓨터에서 실행할 수 있는 플랫폼만)
   - 최종 전·후 표는 PR 본문과 ADR(작성 시)에 옮겨 남긴다
 
 ## 3-1. 브랜치 생성
@@ -26,11 +27,11 @@ description: 작업 타입 3. 성능 개선. 메모리 사용량, DB 접근 속�
 사용자가 문제를 정의하면 현재 상태를 측정하고 공유한다.
 - 기기 리소스 이슈: 메모리, 스레드 수, CPU 사용량을 측정 도구로 기록한다
   - 도구: Flutter DevTools(Memory·CPU Profiler·Performance), Xcode Instruments(`xcrun xctrace`)
-  - 그래프로 볼 수 있는 도구면 스크린샷을 남긴다
+  - 그래프로 볼 수 있는 도구면 스크린샷을 남긴다 (`test/perf/<yyyyMMdd>_<브랜치명>_<항목>.png`, 측정 기록과 같은 이름)
 - 속도 이슈: 로그로 시간을 측정한다
   - `Stopwatch` + `debugPrint('[PERF] <항목>: <ms>ms')`, `kDebugMode`일 때만 출력
 - 간헐적으로 생기는 문제: 상태값별로 **최소 10회, 최대 50회** 반복해 발생률을 구한다
-- UI 확인이 필요한 경우: 시뮬레이터로 확인할 수 있을 때만 스크린샷·영상을 저장하고 사용자에게 공유한다
+- UI 확인이 필요한 경우: `.claude/rules/testing.md`의 "6. 화면 기록" 기록 대상(작업 중인 컴퓨터에서 실행할 수 있는 시뮬레이터·에뮬레이터·데스크톱 앱)일 때만 스크린샷·영상을 저장하고 사용자에게 공유한다
   - 개발 PC 제한으로 안 되면, GitHub Actions 같은 원격 환경이 갖춰져 있을 때 원격에서 돌리는 방법을 제안한다
   - 원격 환경 작업 방식이 아직 정해지지 않았으면 그 측정은 미루고 사용자에게 알린다
 - 측정 환경 주의
@@ -45,7 +46,7 @@ description: 작업 타입 3. 성능 개선. 메모리 사용량, DB 접근 속�
 - 사용자가 아이디어가 필요하면 가능한 방식들을 설명하고 **장단점 비교 표**로 보여 준다. 사용자가 고르면 그 방식으로 구현한다
 
 ## 3-4. 개선 적용
-- 코드를 구현한다 (코드 규칙: `.claude/rules/dart-style.md`, `.claude/rules/presentation.md`)
+- 코드를 구현한다 (코드 규칙: `.claude/rules/dart-style.md`, `.claude/rules/ui-patterns.md`)
 - 개선 방식에 유닛·통합 테스트가 필요하면 `.claude/rules/testing.md`대로 직접 작성하고 실행한다
 - `flutter analyze`를 통과시킨다
 

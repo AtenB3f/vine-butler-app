@@ -153,10 +153,9 @@ dart run build_runner build --delete-conflicting-outputs
 
 Dart 코드를 작성·수정하기 전에 아래 문서를 확인할 것 (해당 경로 파일을 다룰 때 자동 로드되지만, 새 파일만 만들 때는 직접 읽기)
 - `.claude/rules/dart-style.md`: 파일/네이밍, 상수·변수 위치, if문, 개행, 주석(작성 금지), 디버그 로그
-- `.claude/rules/presentation.md`: 위젯, 상태관리(Riverpod), 네비게이션, 라우팅(go_router)
-- `.claude/rules/ui-patterns.md`: UI 작업 패턴 (화면 파일 구성, 컴포넌트, VM Action, 네비게이션)
+- `.claude/rules/ui-patterns.md`: 위젯·상태관리(Riverpod)·라우팅(go_router) 원칙과 UI 작업 패턴 (화면 파일 구성, 컴포넌트, VM Action, 네비게이션)
 - `.claude/rules/git.md`: 모든 작업 타입 공통 브랜치·커밋·PR 생성·머지 규칙
-- `.claude/rules/testing.md`: 테스트 종류(유닛·통합·디자인 스펙·골든)별 작성 방식, 공통 파일 위치·목업 데이터·fake
+- `.claude/rules/testing.md`: 테스트 종류(유닛·통합·디자인 스펙·상태별 화면·골든)별 작성 방식과 화면 기록, 공통 파일 위치·목업 데이터·fake
 - `.claude/rules/worklog.md`: 세션 작업 기록과 반복 패턴 집계 (모든 세션이 마칠 때 기록)
 
 ## 작업 타입
