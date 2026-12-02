@@ -69,7 +69,7 @@ void main() {
   test('이동 이벤트를 소비하면 비운다', () {
     action(const FindPropertyAction.next());
 
-    container.read(findPropertyVMProvider.notifier).navigate();
+    action(const FindPropertyAction.navigate());
 
     expect(state().navigateTo, isNull);
   });

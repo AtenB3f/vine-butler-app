@@ -9,6 +9,7 @@ final applyPropertyTypeVMProvider = NotifierProvider.autoDispose<ApplyPropertyTy
 sealed class ApplyPropertyTypeAction {
   const ApplyPropertyTypeAction();
 
+  const factory ApplyPropertyTypeAction.navigate([String? path]) = _Navigate;
   const factory ApplyPropertyTypeAction.selectTransactionType(PropertyTransactionType type) = _SelectTransactionType;
   const factory ApplyPropertyTypeAction.selectPropertyType(PropertyTypeFilterOption option) = _SelectPropertyType;
   const factory ApplyPropertyTypeAction.changePrice(double price) = _ChangePrice;
@@ -17,6 +18,12 @@ sealed class ApplyPropertyTypeAction {
   const factory ApplyPropertyTypeAction.edit(ApplyPropertyPriceField? field) = _Edit;
   const factory ApplyPropertyTypeAction.nextField() = _NextField;
   const factory ApplyPropertyTypeAction.next() = _Next;
+}
+
+class _Navigate extends ApplyPropertyTypeAction {
+  final String? path;
+
+  const _Navigate([this.path]);
 }
 
 class _SelectTransactionType extends ApplyPropertyTypeAction {
@@ -88,6 +95,9 @@ class ApplyPropertyTypeVM extends Notifier<ApplyPropertyTypeViewState> {
 
   void action(ApplyPropertyTypeAction action) {
     switch (action) {
+      case _Navigate(:final path):
+        _navigate(path);
+
       case _SelectTransactionType(:final type):
         final selected = state.copyWith(
           transactionType: () => state.transactionType == type ? null : type,
@@ -120,11 +130,11 @@ class ApplyPropertyTypeVM extends Notifier<ApplyPropertyTypeViewState> {
       case _Next():
         if (!state.isCompleted) { return; }
 
-        state = state.copyWith(navigateTo: () => const ApplyPropertyAddressRoute().location);
+        _navigate(const ApplyPropertyAddressRoute().location);
     }
   }
 
-  void popNavigation() {
-    state = state.copyWith(navigateTo: () => null);
+  void _navigate(String? path) {
+    state = state.copyWith(navigateTo: () => path);
   }
 }

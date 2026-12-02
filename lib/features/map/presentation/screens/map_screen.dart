@@ -29,7 +29,7 @@ class MapScreen extends ConsumerWidget {
 
     ref.handleEvent(
       mapVMProvider.select((state) => state.event),
-      consume: () => viewModel.action(const MapAction.consumeEvent()),
+      consume: () => viewModel.action(const MapAction.consume()),
       onEvent: (event) => _onEvent(context, viewModel, event),
     );
 

@@ -186,7 +186,7 @@ void main() {
       expect(state().event, MapEvent.locationPermission);
       expect(state().cameraRequestId, 0);
 
-      action(const MapAction.consumeEvent());
+      action(const MapAction.consume());
 
       expect(state().event, isNull);
     });

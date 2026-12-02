@@ -36,6 +36,7 @@ sealed class EditPropertyAction {
   const factory EditPropertyAction.addImages(List<String> paths) = _AddImages;
   const factory EditPropertyAction.removeImage(String id) = _RemoveImage;
   const factory EditPropertyAction.save() = _Save;
+  const factory EditPropertyAction.consume() = _Consume;
 }
 
 class _SelectTransactionType extends EditPropertyAction {
@@ -146,6 +147,10 @@ class _Save extends EditPropertyAction {
   const _Save();
 }
 
+class _Consume extends EditPropertyAction {
+  const _Consume();
+}
+
 class EditPropertyVM extends Notifier<EditPropertyViewState> {
   EditPropertyVM(this.id);
 
@@ -235,6 +240,9 @@ class EditPropertyVM extends Notifier<EditPropertyViewState> {
 
       case _Save():
         _save();
+
+      case _Consume():
+        _sendEvent();
     }
   }
 
@@ -261,7 +269,7 @@ class EditPropertyVM extends Notifier<EditPropertyViewState> {
     return true;
   }
 
-  void sendEvent([EditPropertyEvent? event]) {
+  void _sendEvent([EditPropertyEvent? event]) {
     state = state.copyWith(event: () => event);
   }
 
@@ -283,11 +291,11 @@ class EditPropertyVM extends Notifier<EditPropertyViewState> {
     if (property == null || address == null) { return; }
 
     if (state.price <= 0 || (state.isMonthlyRentVisible && state.monthlyRent <= 0)) {
-      sendEvent(EditPropertyEvent.invalidPrice);
+      _sendEvent(EditPropertyEvent.invalidPrice);
       return;
     }
     if (!state.isOwnerValid) {
-      sendEvent(EditPropertyEvent.invalidOwner);
+      _sendEvent(EditPropertyEvent.invalidOwner);
       return;
     }
 
@@ -325,11 +333,11 @@ class EditPropertyVM extends Notifier<EditPropertyViewState> {
       if (!ref.mounted) { return; }
 
       ref.read(propertyDetailVMProvider(id).notifier).action(PropertyDetailAction.fetch);
-      sendEvent(EditPropertyEvent.save);
+      _sendEvent(EditPropertyEvent.save);
     } catch (_) {
       if (!ref.mounted) { return; }
 
-      sendEvent(EditPropertyEvent.failSave);
+      _sendEvent(EditPropertyEvent.failSave);
     }
   }
 

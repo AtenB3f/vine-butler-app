@@ -23,7 +23,7 @@ class PropertyListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.handleEvent(
       propertyListVMProvider.select((state) => state.navigateTo),
-      consume: ref.read(propertyListVMProvider.notifier).popNavigation,
+      consume: () => ref.read(propertyListVMProvider.notifier).action(const PropertyListAction.navigate()),
       onEvent: (location) => context.push(location),
     );
 

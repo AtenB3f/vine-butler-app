@@ -222,7 +222,7 @@ void main() {
     expect(repository.saved, isEmpty);
     expect(state().event, EditPropertyEvent.invalidOwner);
 
-    container.read(editPropertyVMProvider('a').notifier).sendEvent();
+    action(const EditPropertyAction.consume());
     action(const EditPropertyAction.changeOwnerPhone('010-1234-5678'));
     action(const EditPropertyAction.changeOwnerName(' '));
 
@@ -241,7 +241,7 @@ void main() {
     expect(repository.saved, isEmpty);
     expect(state().event, EditPropertyEvent.invalidPrice);
 
-    container.read(editPropertyVMProvider('a').notifier).sendEvent();
+    action(const EditPropertyAction.consume());
     action(const EditPropertyAction.changePrice(10000000));
     action(const EditPropertyAction.changeMonthlyRent(0));
 
