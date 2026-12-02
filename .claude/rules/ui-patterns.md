@@ -1,0 +1,244 @@
+---
+paths:
+  - "lib/features/**"
+  - "lib/components/**"
+  - "lib/core/router/**"
+---
+
+# UI 작업 패턴
+
+새 화면을 만들 때 이 문서를 먼저 확인합니다. 색은 hex가 아니라 `lib/components/color.dart`의 토큰 이름으로 적습니다.
+
+## 0. 기본 원칙
+
+### 위젯
+- 기본은 `StatelessWidget`, 상태가 필요하면 `ConsumerWidget`을 쓴다
+- `StatefulWidget` + `setState`는 순수 UI 로컬 상태(애니메이션, 포커스, 컨트롤러)에만 쓴다
+- 위젯 파일 하나에 public 위젯 하나를 원칙으로 한다
+
+### 상태관리 (Riverpod)
+- 비즈니스 로직은 반드시 Provider 안에 둔다 (위젯에 직접 쓰지 않음)
+- `ref.watch`는 빌드(렌더링)에, `ref.read`는 이벤트 핸들러에, `ref.listen`은 네비게이션·스낵바·다이얼로그 같은 1회성 부수효과에 쓴다
+- 전역 상태는 `NotifierProvider` / `AsyncNotifierProvider`를 우선한다
+
+### 라우팅 (go_router)
+- `build_runner` + `go_router_builder`(`GoRouteData`/`@TypedGoRoute`) 기반 typed route로 전체 라우트를 통일한다 (`lib/core/router/app_router.dart` + 생성된 `app_router.g.dart`). 문자열 기반 `GoRoute`/`context.push('/path')`는 쓰지 않는다
+- 새 라우트도 `GoRouteData` 서브클래스 + `@TypedGoRoute`로 정의하고 `dart run build_runner build --delete-conflicting-outputs`로 코드를 생성한다
+- id 같은 리소스 식별자는 path parameter로 넘긴다. `extra`는 이미 메모리에 있는 객체를 재직렬화 없이 그대로 넘길 때만 쓴다
+- 네비게이션 실행 위치와 이벤트 처리는 5장
+
+## 1. 화면 파일 구성
+
+```
+lib/features/<기능>/
+  viewmodel/<기능>_vm.dart                            # Notifier + Action
+  presentation/
+    view_state/<기능>_view_state.dart                 # 화면이 그리는 값
+    screens/<기능>_screen.dart                        # 화면 (public 위젯 하나)
+```
+
+- 여러 단계로 나뉜 흐름(탭 위젯 하나에 단계별 페이지를 보여 주는 화면)은 `<기능>/` 아래를 **단계별 폴더**로 먼저 나누고, 각 단계 폴더 안을 위 구성(`viewmodel/`, `presentation/view_state/`, `presentation/screens/`)으로 나눕니다
+  - 각 단계의 VM·ViewState·화면과 그 단계에서만 쓰는 하위 위젯은 `<기능>/<단계>/`에 둡니다
+  - 단계들을 묶는 탭·공통 틀 위젯, 두 단계 이상에서 쓰는 위젯은 `<기능>/presentation/screens/`에 둡니다
+  - 파일 이름은 폴더와 상관없이 `<기능>_<단계>_*`를 유지합니다
+
+```
+lib/features/apply_property/
+  presentation/screens/
+    apply_property_tab.dart                   # 단계 탭
+    apply_property_tab_content.dart               # 단계 공통 틀
+  type/
+    viewmodel/apply_property_type_vm.dart
+    presentation/
+      view_state/apply_property_type_view_state.dart
+      screens/apply_property_type_screen.dart
+  address/
+    viewmodel/apply_property_address_vm.dart
+    presentation/
+      view_state/apply_property_address_view_state.dart
+      screens/
+        apply_property_address_screen.dart
+        apply_property_address_input.dart     # address 단계 전용 위젯
+        apply_property_address_detail.dart
+  owner/ ...                                  # type/과 같은 구성
+  extra/ ...
+```
+- 한 화면의 UI 내용이 많으면 `<화면>_screen.dart`에서 본문을 `<화면>_content.dart`로 분리합니다
+  - screen: 화면 틀(앱바, 하단 버튼, VM 구독·이벤트 처리)만 두고 본문은 content를 씁니다
+  - 소제목 없이 내용 구분이 하나인 경우: 본문 전체를 `<화면>_content.dart` 한 파일에 둡니다
+  - 소제목으로 나뉘는 섹션이 있는 경우: 섹션마다 `<화면>_<섹션>.dart` 파일로 나누고, `<화면>_content.dart`가 섹션들을 순서대로 묶습니다
+  - screen은 섹션 파일을 직접 쓰지 않고 content만 씁니다
+  - 섹션 파일은 content와 같은 `screens/` 폴더에 둡니다 (단계별 폴더가 있으면 그 단계의 `screens/`)
+
+```
+address/presentation/screens/
+  apply_property_address_screen.dart    # 틀 + content 사용
+  apply_property_address_content.dart   # 섹션 묶음
+  apply_property_address_input.dart     # 섹션: 주소 입력
+  apply_property_address_detail.dart    # 섹션: 상세 주소
+```
+
+- 새 화면을 추가할 때 체크리스트
+  1. view_state / vm / screen 3개 파일 생성
+  2. `lib/core/router/app_router.dart`에 `@TypedGoRoute` + `GoRouteData` 서브클래스 추가
+  3. `dart run build_runner build --delete-conflicting-outputs`
+  4. 이전 화면 VM에서 `XxxRoute().location`을 `navigateTo`로 세팅 (5장 참고)
+  5. `flutter analyze` + `flutter build bundle --debug`
+
+## 2. 컴포넌트 사용 규칙
+
+- **새 공용 위젯을 만들기 전에 `lib/components/widgets`의 기존 컴포넌트를 먼저 찾는다.** 패딩·색이 조금 달라도 새 컴포넌트를 만들지 않는다.
+- 공용 컴포넌트는 `XxxViewState`(표시값) + 콜백으로 만든다. 라벨 이름은 `text`.
+- 공용 컴포넌트는 디자인만 알고 도메인(전화번호 규칙 등)을 모른다. 포맷 같은 규칙은 컴포넌트 밖에 둔다.
+
+| 용도 | 컴포넌트 | 메모 |
+|---|---|---|
+| 선택 버튼(거래 유형) | `OutlineButton(size: large)` | 높이 46. 선택 시 `primary`(월세) / `secondary`(전세) / `tertiary`(매매), 미선택 `gray`. 타입은 `type.buttonType` |
+| 선택 버튼(건물 유형) | `FillButton(size: medium)` | 높이 46. 선택 `light`, 미선택 `gray` |
+| 하단 버튼 | `FillButton(size: large)` | 높이 50 |
+| 보조 작은 버튼 | `OutlineButton(type: gray, size: small)` | 높이 30. 가로로 늘어나지 않게 `IntrinsicWidth`로 감쌈 |
+| 거래 유형 표시 | `LineTag` | 타입은 `type.tagType` |
+| 텍스트 입력 | `AppTextField` | viewState에 `title`, `placeholder`, `keyboardType` |
+| 금액 입력 | `PriceField` + `PriceKeypad` | 시스템 키보드·슬라이더 대신 사용 |
+| 금액 슬라이더 | `AppSlider` | 필터 패널에서만 사용. VM과 양방향 동기화 필요 |
+| 탭 가능한 영역 | `Pressable` | 눌림 효과 포함 |
+| 아이콘 + 글자 버튼 | `IconButton` | SVG 아이콘, `iconColor`로 색 지정 |
+| 이미지 + 글자 버튼 | `ImageButton` | 색을 바꾸지 않는 이미지 아이콘 (홈) |
+| 정보 표시 태그 | `GrayTag` | 크기는 `GrayTagSize` |
+| 켜고 끄는 필터 태그 | `IconTag` | `IconTagStatus.on/off` (매물 목록) |
+| 숫자·짧은 값 입력 (제목·테두리 없음) | `BasicTextField` | `style`·`textAlign` 직접 지정. 제목 있는 입력은 `AppTextField` |
+| 체크 표시 선택 | `AppToggleCheck` | 매물 등록·수정 옵션 |
+| 체크박스 / 라디오 | `AppCheckbox` / `AppRadio` | status + `text` |
+| 켜기·끄기 스위치 | `AppToggleSwitch` | |
+| 목록에서 하나 고르기 | `AppDropdown` (펼침) / `AppBottomSheet` (모바일 시트) | `items` + `selectedIndex` |
+| 확인·취소 팝업 | `AppAlertDialog` | `primaryText`, 취소 있으면 `secondaryText` |
+| 짧은 알림 | `AppToast` | 종류는 `AppToastType` |
+| 말풍선 안내 | `AppTooltip` | 방향은 `AppTooltipDirection` |
+| 로딩 | `AppLoadingSpinner` | |
+| 사진 넘겨 보기 | `AppImagePage` + `AppIndicator` | 사진 크게 보기 포함 |
+| 구분선 | `AppDivider` | |
+| 점·원 | `Circle` | 지도 핀·상태 표시 |
+| 상단바 | `AppBndNormal` / `AppBndSearch` | 일반 / 검색창 포함 (`AppBndSearchStatus`) |
+| 화면 기본 틀 | `AppScaffold` | 바깥 탭 시 키보드·키패드 닫힘 |
+| 키보드에 가리지 않는 스크롤 | `AppKeyboardScrollView` | 입력 화면 본문 |
+| 데스크톱 2열 | `DesktopSplitView` | 경계선 드래그로 너비 조절 |
+| 모바일 하단 탭 / 데스크톱 탭 | `Tabbar` / `DesktopTabbar` | `MainShell`에서만 사용 |
+| 지도 | `NativeMap` (iOS·Android) / `MacMap` / `WindowsMap` | 플랫폼별로 골라 씀, 값은 `NaverMapViewState` |
+
+- 표에 없는 위젯이 필요하면 `lib/components/`에서 먼저 찾고, 맞는 게 없거나 후보가 여럿이면 새로 만들지 말고 사용자에게 묻는다.
+
+## 3. 화면 내부 위젯 작성법
+
+- 하위 UI는 별도 위젯 클래스를 만들지 않고 화면 클래스 안의 `Widget _xxx()` 메서드로 쪼갠다 (`PropertyDetailScreen`의 `_address()`, `_priceInfo()` 스타일).
+- 메서드에 필요한 값은 **파라미터로 넘긴다**: `_address(context, ref, data, isMapVisible)`. `ConsumerWidget`은 불변 객체이고 `context`·`ref`는 그 `build()` 동안만 유효해서 인스턴스에 저장하지 않는다. 오래 붙잡은 `BuildContext`는 메모리 누수와 오래된 참조 버그의 원인이다.
+- 컨트롤러·포커스 같은 UI 로컬 객체는 `StatefulWidget`에서 `initState`/`late final`로 만들고 `dispose()`에서 정리한다.
+
+```
+SwiftUI                               Flutter
+var body: some View {                 Widget build(BuildContext context, WidgetRef ref) {
+  header(title)  // 값을 전달            return _header(context, ref, data);
+}                                     }
+func header(_ t: String) -> some View Widget _header(BuildContext c, WidgetRef ref, Data data)
+```
+
+## 4. 상태·VM 패턴
+
+### ViewState
+
+- `presentation/*_view_state.dart`에 수기로 작성한 불변 클래스 + `copyWith` (freezed 사용 안 함)
+- 리셋이 필요한 nullable 필드는 `T? Function()?`로 받는다: `copyWith(selected: () => null)`
+- 초기값은 `factory ViewState.initial()`, 파생값은 getter (`isCompleted`, `midPrice`, `isMapVisible`)
+
+### VM Action 작성 규칙
+
+1. 상태를 바꾸는 진입점은 `void action(XxxAction action)` 하나이고 `switch`로 분기한다.
+2. Action 하위 클래스는 **private**(`_Search`, `_Select` …)로 VM 파일 안에 둔다.
+3. `sealed` 기반 클래스의 **`const factory` 생성자로 노출**한다. 다른 파일에서 하위 클래스를 직접 만들 수 없다.
+4. factory 이름 규칙은 `.claude/rules/dart-style.md`의 "파일 / 네이밍"을 따른다 (간결한 동사원형).
+5. **Screen에서 ViewModel을 호출할 때는 무조건 `~Action`을 통해 호출한다.** VM의 개별 public 메서드(`changeName()` 등)를 화면이 직접 호출하지 않는다. `popNavigation()`도 예외 없이 Action으로 호출하는 것이 규칙이다.
+6. 값이 없는 액션은 `const XxxAction.next()`로 호출한다.
+
+```dart
+// VM 파일
+sealed class ApplyPropertyAddressAction {
+  const ApplyPropertyAddressAction();
+
+  const factory ApplyPropertyAddressAction.search(String query) = _Search;
+  const factory ApplyPropertyAddressAction.select(AddressResultViewState address) = _Select;
+  const factory ApplyPropertyAddressAction.next() = _Next;
+}
+
+class _Search extends ApplyPropertyAddressAction {
+  final String query;
+
+  const _Search(this.query);
+}
+
+class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
+  void action(ApplyPropertyAddressAction action) {
+    switch (action) {
+      case _Search(:final query):
+        state = ...;
+      case _Select(:final address):
+        state = ...;
+      case _Next():
+        ...
+    }
+  }
+}
+
+// 화면 파일
+onChanged: (query) => viewModel.action(ApplyPropertyAddressAction.search(query)),
+onTap: () => viewModel.action(const ApplyPropertyAddressAction.next()),
+```
+
+```
+Swift                                          Dart
+enum AddressAction {                           sealed class AddressAction {
+  case search(String)                            const factory AddressAction.search(String query) = _Search;
+  case select(AddressResult)                     const factory AddressAction.select(AddressResult a) = _Select;
+  case next                                      const factory AddressAction.next() = _Next;
+}                                              }
+vm.action(.search(query))                      vm.action(AddressAction.search(query))
+// Dart 3.10 dot shorthand(.search(query))는 pubspec이 sdk ^3.9.2 라서 사용하지 않음
+```
+
+나쁜 예 → 좋은 예
+
+```dart
+viewModel.changeName(name);                                  // ✗ 개별 메서드 직접 호출
+viewModel.action(ChangeName(name));                          // ✗ 전역 public 하위 클래스
+viewModel.action(ApplyPropertyOwnerAction.changeName(name)); // ✓
+```
+
+## 5. 네비게이션 · 일회성 이벤트
+
+- 화면 이동 실행(`context.push`/`pop`/`go`)은 항상 View에서 한다. VM은 라우터를 호출하지 않는다.
+- 비즈니스 결과로 이동할 때: VM이 ViewState의 `navigateTo`에 `XxxRoute().location`을 세팅 → 화면이 `ref.handleEvent`로 감지해 이동 → 소비(`popNavigation`)로 리셋.
+- 이벤트 필드는 소비 후 반드시 리셋한다. 값 동등성을 쓰는 상태에서 같은 이벤트가 연달아 와도 다시 감지되게 하기 위해서다.
+- 탭 전환·탭 루트 복귀처럼 화면 구조에 종속된 네비게이션은 View에 남긴다. 이 패턴은 비즈니스 로직이 정하는 이동에만 쓴다.
+- 경로 문자열 리터럴은 쓰지 않는다 (`const ApplyPropertyOwnerRoute().location`).
+- 토스트처럼 **다른 화면에서 온 일회성 이벤트**는 ViewState에 섞지 않고 이벤트 전용 VM(`PropertyListEventVM`)에 둔다.
+- 감지·소비·처리 보일러플레이트는 `lib/shared/extensions/widget_ref_extension.dart`의 `ref.handleEvent`를 쓴다. `build()` 안에서 호출하고, 처음부터 세팅돼 있던 이벤트도 처리하며 처리는 한 프레임 뒤에 일어난다.
+
+```dart
+ref.handleEvent(
+  applyPropertyOwnerVMProvider.select((state) => state.navigateTo),
+  consume: () => viewModel.action(const ApplyPropertyOwnerAction.popNavigation()),
+  onEvent: (location) => context.push(location),
+);
+
+ref.handleEvent(
+  propertyListEventVMProvider.select((state) => state.registerId),
+  consume: () => eventVM.action(const PropertyListEventAction.clearRegistration()),
+  onEvent: (registerId) => showAppToast(context, const AppToastViewState(...), onTap: () => ...),
+);
+```
+
+## 6. 작업·검증 체크리스트
+
+- 구현 전에 계획을 세우고 승인받는다. 새 패키지, 기존 파일 구조를 크게 바꾸는 리팩터링은 먼저 묻는다.
+- 요청하지 않은 기능 추가·리팩터링 금지. `// TODO`로 마무리하지 않는다.
+- 검증: `flutter analyze`(필수) + `flutter build bundle --debug`(Dart 컴파일 확인). `task-feature`(2. 기능 추가 및 수정) 흐름에서는 AI가 먼저 확인하고(2-2는 목업으로 그린 PNG, 2-4는 실제 앱 스크린샷·영상. `.claude/rules/testing.md`의 "4. 상태별 화면 테스트"·"6. 화면 기록"), 최종 화면 동작 확인은 사용자가 한다.
+- 일괄 치환에는 macOS `sed`가 `\b`(단어 경계)를 지원하지 않으므로 Python이나 `grep -E`를 쓰고, 치환 뒤에는 `grep`으로 잔여 여부를 확인한다.
+- 라우트 수정 후에는 build_runner를 실행한다.
