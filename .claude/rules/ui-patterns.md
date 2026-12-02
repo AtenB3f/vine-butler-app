@@ -9,6 +9,24 @@ paths:
 
 새 화면을 만들 때 이 문서를 먼저 확인합니다. 색은 hex가 아니라 `lib/components/color.dart`의 토큰 이름으로 적습니다.
 
+## 0. 기본 원칙
+
+### 위젯
+- 기본은 `StatelessWidget`, 상태가 필요하면 `ConsumerWidget`을 쓴다
+- `StatefulWidget` + `setState`는 순수 UI 로컬 상태(애니메이션, 포커스, 컨트롤러)에만 쓴다
+- 위젯 파일 하나에 public 위젯 하나를 원칙으로 한다
+
+### 상태관리 (Riverpod)
+- 비즈니스 로직은 반드시 Provider 안에 둔다 (위젯에 직접 쓰지 않음)
+- `ref.watch`는 빌드(렌더링)에, `ref.read`는 이벤트 핸들러에, `ref.listen`은 네비게이션·스낵바·다이얼로그 같은 1회성 부수효과에 쓴다
+- 전역 상태는 `NotifierProvider` / `AsyncNotifierProvider`를 우선한다
+
+### 라우팅 (go_router)
+- `build_runner` + `go_router_builder`(`GoRouteData`/`@TypedGoRoute`) 기반 typed route로 전체 라우트를 통일한다 (`lib/core/router/app_router.dart` + 생성된 `app_router.g.dart`). 문자열 기반 `GoRoute`/`context.push('/path')`는 쓰지 않는다
+- 새 라우트도 `GoRouteData` 서브클래스 + `@TypedGoRoute`로 정의하고 `dart run build_runner build --delete-conflicting-outputs`로 코드를 생성한다
+- id 같은 리소스 식별자는 path parameter로 넘긴다. `extra`는 이미 메모리에 있는 객체를 재직렬화 없이 그대로 넘길 때만 쓴다
+- 네비게이션 실행 위치와 이벤트 처리는 5장
+
 ## 1. 화면 파일 구성
 
 ```
@@ -113,7 +131,7 @@ address/presentation/screens/
 
 - 하위 UI는 별도 위젯 클래스를 만들지 않고 화면 클래스 안의 `Widget _xxx()` 메서드로 쪼갠다 (`PropertyDetailScreen`의 `_address()`, `_priceInfo()` 스타일).
 - 메서드에 필요한 값은 **파라미터로 넘긴다**: `_address(context, ref, data, isMapVisible)`. `ConsumerWidget`은 불변 객체이고 `context`·`ref`는 그 `build()` 동안만 유효해서 인스턴스에 저장하지 않는다. 오래 붙잡은 `BuildContext`는 메모리 누수와 오래된 참조 버그의 원인이다.
-- `StatefulWidget`/`setState`는 순수 UI 로컬 객체(컨트롤러, 포커스)에만 쓴다. 컨트롤러는 `initState`/`late final`로 만들고 `dispose()`에서 정리한다.
+- 컨트롤러·포커스 같은 UI 로컬 객체는 `StatefulWidget`에서 `initState`/`late final`로 만들고 `dispose()`에서 정리한다.
 
 ```
 SwiftUI                               Flutter
@@ -130,7 +148,6 @@ func header(_ t: String) -> some View Widget _header(BuildContext c, WidgetRef r
 - `presentation/*_view_state.dart`에 수기로 작성한 불변 클래스 + `copyWith` (freezed 사용 안 함)
 - 리셋이 필요한 nullable 필드는 `T? Function()?`로 받는다: `copyWith(selected: () => null)`
 - 초기값은 `factory ViewState.initial()`, 파생값은 getter (`isCompleted`, `midPrice`, `isMapVisible`)
-- 화면 안에서 `ref.watch`는 렌더링, `ref.read`/`ref.listen`은 이벤트·부수효과(네비게이션, 컨트롤러 동기화)
 
 ### VM Action 작성 규칙
 
@@ -198,6 +215,8 @@ viewModel.action(ApplyPropertyOwnerAction.changeName(name)); // ✓
 
 - 화면 이동 실행(`context.push`/`pop`/`go`)은 항상 View에서 한다. VM은 라우터를 호출하지 않는다.
 - 비즈니스 결과로 이동할 때: VM이 ViewState의 `navigateTo`에 `XxxRoute().location`을 세팅 → 화면이 `ref.handleEvent`로 감지해 이동 → 소비(`popNavigation`)로 리셋.
+- 이벤트 필드는 소비 후 반드시 리셋한다. 값 동등성을 쓰는 상태에서 같은 이벤트가 연달아 와도 다시 감지되게 하기 위해서다.
+- 탭 전환·탭 루트 복귀처럼 화면 구조에 종속된 네비게이션은 View에 남긴다. 이 패턴은 비즈니스 로직이 정하는 이동에만 쓴다.
 - 경로 문자열 리터럴은 쓰지 않는다 (`const ApplyPropertyOwnerRoute().location`).
 - 토스트처럼 **다른 화면에서 온 일회성 이벤트**는 ViewState에 섞지 않고 이벤트 전용 VM(`PropertyListEventVM`)에 둔다.
 - 감지·소비·처리 보일러플레이트는 `lib/shared/extensions/widget_ref_extension.dart`의 `ref.handleEvent`를 쓴다. `build()` 안에서 호출하고, 처음부터 세팅돼 있던 이벤트도 처리하며 처리는 한 프레임 뒤에 일어난다.
@@ -220,6 +239,6 @@ ref.handleEvent(
 
 - 구현 전에 계획을 세우고 승인받는다. 새 패키지, 기존 파일 구조를 크게 바꾸는 리팩터링은 먼저 묻는다.
 - 요청하지 않은 기능 추가·리팩터링 금지. `// TODO`로 마무리하지 않는다.
-- 검증: `flutter analyze`(필수) + `flutter build bundle --debug`(Dart 컴파일 확인). `task-feature`(2. 기능 추가 및 수정) 흐름에서는 AI가 시뮬레이터 스크린샷·영상으로 먼저 확인하고, 최종 화면 동작 확인은 사용자가 한다.
+- 검증: `flutter analyze`(필수) + `flutter build bundle --debug`(Dart 컴파일 확인). `task-feature`(2. 기능 추가 및 수정) 흐름에서는 AI가 먼저 확인하고(2-2는 목업으로 그린 PNG, 2-4는 실제 앱 스크린샷·영상. `.claude/rules/testing.md`의 "4. 상태별 화면 테스트"·"6. 화면 기록"), 최종 화면 동작 확인은 사용자가 한다.
 - 일괄 치환에는 macOS `sed`가 `\b`(단어 경계)를 지원하지 않으므로 Python이나 `grep -E`를 쓰고, 치환 뒤에는 `grep`으로 잔여 여부를 확인한다.
 - 라우트 수정 후에는 build_runner를 실행한다.
