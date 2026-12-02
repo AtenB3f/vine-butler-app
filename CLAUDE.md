@@ -147,6 +147,8 @@ flutter pub upgrade
 
 # 라우트 코드 생성 (app_router.dart 수정 후 실행)
 dart run build_runner build --delete-conflicting-outputs
+
+# PR CI (.github/workflows/pr_check.yml): main 대상 PR마다 analyze·test·생성 파일 최신 여부 검사 (생성 파일 바꾸면 build_runner 결과도 커밋)
 ```
 
 ## 코딩 규칙
