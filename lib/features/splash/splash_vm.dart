@@ -93,7 +93,7 @@ class SplashVM extends Notifier<SplashViewState> {
 
       state = state.copyWith(status: SplashStatus.idle);
     } catch (error) {
-      debugPrint('[UPDATE] update failed $error');
+      if (kDebugMode) { debugPrint('[UPDATE] update failed $error'); }
 
       if (!ref.mounted) { return; }
 

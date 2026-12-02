@@ -76,7 +76,7 @@ Future<void> _setUpWindowsUpdate(List<String> args) async {
   try {
     await initializeVelopack(url: AppConfig.windowsUpdateUrl);
   } catch (error) {
-    debugPrint('[UPDATE] velopack init failed $error');
+    if (kDebugMode) { debugPrint('[UPDATE] velopack init failed $error'); }
   }
 }
 

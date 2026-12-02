@@ -25,7 +25,7 @@ class WindowsAppUpdateRepositoryImpl implements AppUpdateRepository {
 
       return isAvailable;
     } catch (error) {
-      debugPrint('[UPDATE] check failed $error');
+      if (kDebugMode) { debugPrint('[UPDATE] check failed $error'); }
 
       return false;
     }
@@ -40,7 +40,7 @@ class WindowsAppUpdateRepositoryImpl implements AppUpdateRepository {
     try {
       await download;
     } catch (error) {
-      debugPrint('[UPDATE] download failed, retry $error');
+      if (kDebugMode) { debugPrint('[UPDATE] download failed, retry $error'); }
 
       await _downloadUpdate();
     }
