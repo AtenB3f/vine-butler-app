@@ -75,7 +75,7 @@ class _ApplyPropertyTypeScreenState extends ConsumerState<ApplyPropertyTypeScree
         type: state.isCompleted ? FillButtonType.medium : FillButtonType.gray,
         size: BoxButtonSize.large,
         text: '다음',
-        onTap: () => viewModel.action(const ApplyPropertyTypeAction.next()),
+        onTap: () => viewModel.action(const ApplyPropertyTypeAction.confirm()),
       ),
     );
   }

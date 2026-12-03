@@ -30,12 +30,12 @@ void main() {
   test('다음을 누르면 고른 조건으로 매물 탭 필터를 적용하고 검색어를 비우며 패널을 닫는다', () {
     container.read(propertyListVMProvider.notifier)
       ..action(const PropertyListAction.search('테헤란'))
-      ..action(const PropertyListAction.panel(true));
+      ..action(const PropertyListAction.togglePanel(true));
     action(const FindPropertyAction.selectTransactionType(PropertyTransactionType.rent));
     action(const FindPropertyAction.togglePropertyType(PropertyTypeFilterOption.villa));
     action(const FindPropertyAction.changePrice(100000000));
 
-    action(const FindPropertyAction.next());
+    action(const FindPropertyAction.confirm());
 
     final list = container.read(propertyListVMProvider);
 
@@ -58,7 +58,7 @@ void main() {
     action(const FindPropertyAction.selectTransactionType(PropertyTransactionType.buy));
     action(const FindPropertyAction.togglePropertyType(PropertyTypeFilterOption.apartment));
 
-    action(const FindPropertyAction.next());
+    action(const FindPropertyAction.confirm());
 
     expect(state().navigateTo, const PropertyListRoute().location);
     expect(state().transactionType, isNull);
@@ -67,7 +67,7 @@ void main() {
   });
 
   test('이동 이벤트를 소비하면 비운다', () {
-    action(const FindPropertyAction.next());
+    action(const FindPropertyAction.confirm());
 
     action(const FindPropertyAction.navigate());
 
@@ -79,7 +79,7 @@ void main() {
 
     expect(state().editingField, FindPropertyPriceField.price);
 
-    action(const FindPropertyAction.nextField());
+    action(const FindPropertyAction.next());
 
     expect(state().editingField, isNull);
   });

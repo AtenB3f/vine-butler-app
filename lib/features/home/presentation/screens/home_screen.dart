@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/features/home/home_vm.dart';
-import 'package:vine_butler/features/home/presentation/home_view_state.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -13,7 +12,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.handleEvent(
       homeVMProvider.select((state) => state.navigateTo),
-      consume: ref.read(homeVMProvider.notifier).popNavigation,
+      consume: () => ref.read(homeVMProvider.notifier).action(const HomeAction.navigate()),
       onEvent: (location) => context.push(location),
     );
 
@@ -68,7 +67,7 @@ class HomeScreen extends ConsumerWidget {
             font: AppFontStyle.sub3,
             fontColor: TextColor.dark,
             text: '찾아요',
-            onTap: () => ref.read(homeVMProvider.notifier).action(HomeViewAction.find),
+            onTap: () => ref.read(homeVMProvider.notifier).action(const HomeAction.find()),
           ),
           ImageButton(
             image: 'Property_Apply',
@@ -78,7 +77,7 @@ class HomeScreen extends ConsumerWidget {
             font: AppFontStyle.sub3,
             fontColor: TextColor.dark,
             text: '맡겨요',
-            onTap: () => ref.read(homeVMProvider.notifier).action(HomeViewAction.apply),
+            onTap: () => ref.read(homeVMProvider.notifier).action(const HomeAction.apply()),
           ),
         ],
       ),
@@ -100,7 +99,7 @@ class HomeScreen extends ConsumerWidget {
           font: AppFontStyle.sub3,
           fontColor: TextColor.dark,
           text: '찾아요',
-          onTap: () => ref.read(homeVMProvider.notifier).action(HomeViewAction.find),
+          onTap: () => ref.read(homeVMProvider.notifier).action(const HomeAction.find()),
         ),
         ImageButton(
           image: 'Property_Apply',
@@ -110,7 +109,7 @@ class HomeScreen extends ConsumerWidget {
           font: AppFontStyle.sub3,
           fontColor: TextColor.dark,
           text: '맡겨요',
-          onTap: () => ref.read(homeVMProvider.notifier).action(HomeViewAction.apply),
+          onTap: () => ref.read(homeVMProvider.notifier).action(const HomeAction.apply()),
         ),
       ],
     );

@@ -29,7 +29,7 @@ class ApplyPropertyContent extends ConsumerStatefulWidget {
         ApplyPropertyPriceField.monthlyRent => ApplyPropertyTypeAction.changeMonthlyRent(value.toDouble()),
         ApplyPropertyPriceField.maintenanceCost => ApplyPropertyTypeAction.changeMaintenanceCost(value.toDouble()),
       }),
-      onConfirm: () => viewModel.action(const ApplyPropertyTypeAction.nextField()),
+      onConfirm: () => viewModel.action(const ApplyPropertyTypeAction.next()),
     );
   }
 

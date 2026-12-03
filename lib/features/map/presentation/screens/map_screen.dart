@@ -39,7 +39,7 @@ class MapScreen extends ConsumerWidget {
         Expanded(
           child: PropertySearchOverlay(
             isVisible: state.status == PropertySearchStatus.open,
-            onDismiss: () => viewModel.action(const MapAction.panel(false)),
+            onDismiss: () => viewModel.action(const MapAction.togglePanel(false)),
             searchResults: [
               for (final item in state.searchResults)
                 PropertySearchResultItem(
@@ -50,8 +50,8 @@ class MapScreen extends ConsumerWidget {
             ],
             filterPanel: PropertyFilterPanel(
               data: state.filter,
-              onFilter: (data) => viewModel.action(MapAction.filtering(data)),
-              onCollapse: () => viewModel.action(const MapAction.panel(false)),
+              onFilter: (data) => viewModel.action(MapAction.filter(data)),
+              onCollapse: () => viewModel.action(const MapAction.togglePanel(false)),
             ),
             child: Column(
               children: [
@@ -59,7 +59,7 @@ class MapScreen extends ConsumerWidget {
                   MapTopSection(
                     query: state.query,
                     filter: state.filter,
-                    onFilter: (data) => viewModel.action(MapAction.filtering(data)),
+                    onFilter: (data) => viewModel.action(MapAction.filter(data)),
                     onClearQuery: () => viewModel.action(const MapAction.search('')),
                     onMyLocationTap: () => viewModel.action(const MapAction.locate()),
                   )
@@ -67,7 +67,7 @@ class MapScreen extends ConsumerWidget {
                   PropertyFilterTags(
                     query: state.query,
                     filter: state.filter,
-                    onFilter: (data) => viewModel.action(MapAction.filtering(data)),
+                    onFilter: (data) => viewModel.action(MapAction.filter(data)),
                     onClearQuery: () => viewModel.action(const MapAction.search('')),
                   ),
                 Expanded(
@@ -157,7 +157,7 @@ class MapScreen extends ConsumerWidget {
           viewState: viewState,
           onMarkerTap: onMarkerTap,
           onMapTap: onMapTap,
-          onStopCamera: (camera) => viewModel.action(MapAction.camera(camera)),
+          onStopCamera: (camera) => viewModel.action(MapAction.moveCamera(camera)),
           onInit: () => AppManager.shared.mapImagesReady,
         ),
       TargetPlatform.macOS => MacMap(viewState: viewState, onMarkerTap: onMarkerTap, onMapTap: onMapTap),
@@ -203,9 +203,9 @@ class _MapBannerState extends ConsumerState<_MapBanner> {
       controller: _controller,
       onChange: (query) => viewModel.action(MapAction.search(query)),
       onFocus: (hasFocus) {
-        if (hasFocus) { viewModel.action(const MapAction.panel(true)); }
+        if (hasFocus) { viewModel.action(const MapAction.togglePanel(true)); }
       },
-      onSearchTap: () => viewModel.action(MapAction.panel(!widget.isOpen)),
+      onSearchTap: () => viewModel.action(MapAction.togglePanel(!widget.isOpen)),
     );
   }
 }

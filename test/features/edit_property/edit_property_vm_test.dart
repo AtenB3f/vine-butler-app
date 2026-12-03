@@ -313,7 +313,7 @@ void main() {
     await load();
     action(const EditPropertyAction.edit(EditPropertyPriceField.price));
 
-    action(const EditPropertyAction.nextField());
+    action(const EditPropertyAction.next());
 
     expect(state().editingField, EditPropertyPriceField.monthlyRent);
 
@@ -322,11 +322,11 @@ void main() {
     expect(state().editingField, isNull);
 
     action(const EditPropertyAction.edit(EditPropertyPriceField.price));
-    action(const EditPropertyAction.nextField());
+    action(const EditPropertyAction.next());
 
     expect(state().editingField, EditPropertyPriceField.maintenanceCost);
 
-    action(const EditPropertyAction.nextField());
+    action(const EditPropertyAction.next());
 
     expect(state().editingField, isNull);
   });

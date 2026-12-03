@@ -22,7 +22,7 @@ sealed class EditPropertyAction {
   const factory EditPropertyAction.changeMonthlyRent(double monthlyRent) = _ChangeMonthlyRent;
   const factory EditPropertyAction.changeMaintenanceCost(double maintenanceCost) = _ChangeMaintenanceCost;
   const factory EditPropertyAction.edit(EditPropertyPriceField? field) = _Edit;
-  const factory EditPropertyAction.nextField() = _NextField;
+  const factory EditPropertyAction.next() = _Next;
   const factory EditPropertyAction.changeOwnerName(String name) = _ChangeOwnerName;
   const factory EditPropertyAction.changeOwnerPhone(String phone) = _ChangeOwnerPhone;
   const factory EditPropertyAction.changeMoveInDate(DateTime date) = _ChangeMoveInDate;
@@ -69,8 +69,8 @@ class _Edit extends EditPropertyAction {
   const _Edit(this.field);
 }
 
-class _NextField extends EditPropertyAction {
-  const _NextField();
+class _Next extends EditPropertyAction {
+  const _Next();
 }
 
 class _ChangeOwnerName extends EditPropertyAction {
@@ -190,7 +190,7 @@ class EditPropertyVM extends Notifier<EditPropertyViewState> {
       case _Edit(:final field):
         state = state.copyWith(editingField: () => field);
 
-      case _NextField():
+      case _Next():
         state = state.copyWith(editingField: () => state.nextField);
 
       case _ChangeOwnerName(:final name):

@@ -193,7 +193,7 @@ class _FindPropertyScreenState extends ConsumerState<FindPropertyScreen> {
       key: const ValueKey(FindPropertyPriceField.price),
       viewState: PriceKeypadViewState(value: state.price.toInt()),
       onChanged: (value) => viewModel.action(FindPropertyAction.changePrice(value.toDouble())),
-      onConfirm: () => viewModel.action(const FindPropertyAction.nextField()),
+      onConfirm: () => viewModel.action(const FindPropertyAction.next()),
     );
   }
 
@@ -208,7 +208,7 @@ class _FindPropertyScreenState extends ConsumerState<FindPropertyScreen> {
         type: FillButtonType.medium,
         size: BoxButtonSize.large,
         text: '다음',
-        onTap: () => viewModel.action(const FindPropertyAction.next()),
+        onTap: () => viewModel.action(const FindPropertyAction.confirm()),
       ),
     );
   }

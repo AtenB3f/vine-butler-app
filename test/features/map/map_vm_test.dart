@@ -268,7 +268,7 @@ void main() {
     await emit([_property('rent', _rent), _property('buy', _buy)]);
 
     action(const MapAction.search(' 역삼 '));
-    action(const MapAction.filtering(PropertyFilterData(transactionType: PropertyTransactionType.buy, price: 1500000000)));
+    action(const MapAction.filter(PropertyFilterData(transactionType: PropertyTransactionType.buy, price: 1500000000)));
     await emit([_property('buy', _buy)]);
 
     expect(
@@ -292,7 +292,7 @@ void main() {
 
   test('검색 결과를 고르면 그 매물을 선택하고 패널을 닫는다', () async {
     action(const MapAction.search('역삼'));
-    action(const MapAction.panel(true));
+    action(const MapAction.togglePanel(true));
     await emit([_property('rent', _rent), _property('buy', _buy)]);
 
     action(const MapAction.select('buy'));
@@ -317,7 +317,7 @@ void main() {
     await emit([_property('rent', _rent), _property('buy', _buy)]);
     action(const MapAction.select('rent'));
 
-    action(const MapAction.filtering(PropertyFilterData(transactionType: PropertyTransactionType.buy)));
+    action(const MapAction.filter(PropertyFilterData(transactionType: PropertyTransactionType.buy)));
     await emit([_property('buy', _buy)]);
 
     expect(state().selected, isNull);
@@ -353,7 +353,7 @@ void main() {
     test('화면 범위를 상하좌우 50% 넓힌 영역 안의 매물만 올린다', () async {
       await emit(properties);
 
-      action(MapAction.camera(camera(16)));
+      action(MapAction.moveCamera(camera(16)));
 
       expect(markerIds(), ['p0', 'p1', 'p2', 'p3']);
     });
@@ -361,19 +361,19 @@ void main() {
     test('범위 안 매물이 zoom별 상한을 넘으면 카메라 중심에서 가까운 순으로 상한만큼 올린다', () async {
       await emit(properties);
 
-      action(MapAction.camera(wideCamera(9.5)));
+      action(MapAction.moveCamera(wideCamera(9.5)));
 
       expect(markerIds(), nearest(10));
 
-      action(MapAction.camera(wideCamera(12)));
+      action(MapAction.moveCamera(wideCamera(12)));
 
       expect(markerIds(), nearest(15));
 
-      action(MapAction.camera(wideCamera(14)));
+      action(MapAction.moveCamera(wideCamera(14)));
 
       expect(markerIds(), nearest(20));
 
-      action(MapAction.camera(wideCamera(15)));
+      action(MapAction.moveCamera(wideCamera(15)));
 
       expect(markerIds(), hasLength(25));
     });
@@ -381,14 +381,14 @@ void main() {
     test('카메라 중심과 거리가 같으면 목록 순서(금액 가까운 순)대로 상한만큼 올린다', () async {
       await emit([for (var i = 0; i < 12; i++) _property('same$i', _rent, latitude: 37.51, longitude: 127.0)]);
 
-      action(MapAction.camera(wideCamera(9.5)));
+      action(MapAction.moveCamera(wideCamera(9.5)));
 
       expect(markerIds(), [for (var i = 0; i < 10; i++) 'same$i']);
     });
 
     test('선택한 매물은 범위 밖이어도 마커를 유지하고, 선택을 해제하면 뺀다', () async {
       await emit(properties);
-      action(MapAction.camera(camera(12)));
+      action(MapAction.moveCamera(camera(12)));
 
       action(const MapAction.select('p24'));
 
@@ -401,7 +401,7 @@ void main() {
 
     test('내 위치 없이 매물 구성이 바뀌면 전체 마커를 올리고 카메라 이동을 요청한다', () async {
       await emit(properties);
-      action(MapAction.camera(camera(12)));
+      action(MapAction.moveCamera(camera(12)));
 
       await emit([...properties, _property('new', _buy, latitude: 37.60)]);
 

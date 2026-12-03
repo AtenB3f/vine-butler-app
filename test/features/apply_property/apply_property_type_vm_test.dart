@@ -52,7 +52,7 @@ void main() {
       action(const ApplyPropertyTypeAction.selectPropertyType(PropertyTypeFilterOption.villa));
       action(const ApplyPropertyTypeAction.changeMonthlyRent(500000));
 
-      action(const ApplyPropertyTypeAction.next());
+      action(const ApplyPropertyTypeAction.confirm());
 
       expect(state().isCompleted, isFalse);
       expect(state().navigateTo, isNull);
@@ -82,15 +82,15 @@ void main() {
     test('월세 거래면 금액 → 월세 → 관리비 순서로 넘어가고 마지막에 닫는다', () {
       action(const ApplyPropertyTypeAction.edit(ApplyPropertyPriceField.price));
 
-      action(const ApplyPropertyTypeAction.nextField());
+      action(const ApplyPropertyTypeAction.next());
 
       expect(state().editingField, ApplyPropertyPriceField.monthlyRent);
 
-      action(const ApplyPropertyTypeAction.nextField());
+      action(const ApplyPropertyTypeAction.next());
 
       expect(state().editingField, ApplyPropertyPriceField.maintenanceCost);
 
-      action(const ApplyPropertyTypeAction.nextField());
+      action(const ApplyPropertyTypeAction.next());
 
       expect(state().editingField, isNull);
     });
@@ -99,7 +99,7 @@ void main() {
       action(const ApplyPropertyTypeAction.selectTransactionType(PropertyTransactionType.buy));
       action(const ApplyPropertyTypeAction.edit(ApplyPropertyPriceField.price));
 
-      action(const ApplyPropertyTypeAction.nextField());
+      action(const ApplyPropertyTypeAction.next());
 
       expect(state().editingField, ApplyPropertyPriceField.maintenanceCost);
     });

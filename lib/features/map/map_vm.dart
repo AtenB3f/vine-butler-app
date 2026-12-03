@@ -55,17 +55,17 @@ class MapVM extends Notifier<MapViewState> {
         );
         _filtering(state);
 
-      case _Panel(:final isPresented):
+      case _TogglePanel(:final isPresented):
         state = state.copyWith(status: isPresented ? PropertySearchStatus.open : PropertySearchStatus.close);
 
-      case _Filtering(:final data):
+      case _Filter(:final data):
         state = state.copyWith(filter: data);
         _filtering(state);
 
       case _Locate():
         _locate();
 
-      case _Camera(:final camera):
+      case _MoveCamera(:final camera):
         _camera = camera;
         state = state.copyWith(markers: _markers(selectedId: state.selected?.id));
 
@@ -269,10 +269,10 @@ sealed class MapAction {
   const factory MapAction.select(String id) = _Select;
   const factory MapAction.clear() = _Clear;
   const factory MapAction.search(String query) = _Search;
-  const factory MapAction.panel(bool isPresented) = _Panel;
-  const factory MapAction.filtering(PropertyFilterData data) = _Filtering;
+  const factory MapAction.togglePanel(bool isPresented) = _TogglePanel;
+  const factory MapAction.filter(PropertyFilterData data) = _Filter;
   const factory MapAction.locate() = _Locate;
-  const factory MapAction.camera(NaverMapCamera camera) = _Camera;
+  const factory MapAction.moveCamera(NaverMapCamera camera) = _MoveCamera;
   const factory MapAction.openSettings() = _OpenSettings;
   const factory MapAction.consume() = _Consume;
 }
@@ -293,26 +293,26 @@ class _Search extends MapAction {
   const _Search(this.query);
 }
 
-class _Panel extends MapAction {
+class _TogglePanel extends MapAction {
   final bool isPresented;
 
-  const _Panel(this.isPresented);
+  const _TogglePanel(this.isPresented);
 }
 
-class _Filtering extends MapAction {
+class _Filter extends MapAction {
   final PropertyFilterData data;
 
-  const _Filtering(this.data);
+  const _Filter(this.data);
 }
 
 class _Locate extends MapAction {
   const _Locate();
 }
 
-class _Camera extends MapAction {
+class _MoveCamera extends MapAction {
   final NaverMapCamera camera;
 
-  const _Camera(this.camera);
+  const _MoveCamera(this.camera);
 }
 
 class _OpenSettings extends MapAction {

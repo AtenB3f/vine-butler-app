@@ -15,8 +15,8 @@ sealed class FindPropertyAction {
   const factory FindPropertyAction.togglePropertyType(PropertyTypeFilterOption option) = _TogglePropertyType;
   const factory FindPropertyAction.changePrice(double price) = _ChangePrice;
   const factory FindPropertyAction.edit(FindPropertyPriceField? field) = _Edit;
-  const factory FindPropertyAction.nextField() = _NextField;
   const factory FindPropertyAction.next() = _Next;
+  const factory FindPropertyAction.confirm() = _Confirm;
 }
 
 class _Navigate extends FindPropertyAction {
@@ -49,12 +49,12 @@ class _Edit extends FindPropertyAction {
   const _Edit(this.field);
 }
 
-class _NextField extends FindPropertyAction {
-  const _NextField();
-}
-
 class _Next extends FindPropertyAction {
   const _Next();
+}
+
+class _Confirm extends FindPropertyAction {
+  const _Confirm();
 }
 
 class FindPropertyVM extends Notifier<FindPropertyViewState> {
@@ -105,10 +105,10 @@ class FindPropertyVM extends Notifier<FindPropertyViewState> {
       case _Edit(:final field):
         state = state.copyWith(editingField: () => field);
 
-      case _NextField():
+      case _Next():
         state = state.copyWith(editingField: () => null);
 
-      case _Next():
+      case _Confirm():
         final filter = PropertyFilterData(
           transactionType: state.transactionType,
           propertyTypes: state.propertyTypes,
@@ -117,8 +117,8 @@ class FindPropertyVM extends Notifier<FindPropertyViewState> {
 
         ref.read(propertyListVMProvider.notifier)
           ..action(const PropertyListAction.search(''))
-          ..action(const PropertyListAction.panel(false))
-          ..action(PropertyListAction.filtering(filter));
+          ..action(const PropertyListAction.togglePanel(false))
+          ..action(PropertyListAction.filter(filter));
         state = FindPropertyViewState.initial();
         _navigate(const PropertyListRoute().location);
     }

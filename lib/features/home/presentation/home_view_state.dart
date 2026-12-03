@@ -3,8 +3,3 @@ class HomeViewState {
 
   HomeViewState({this.navigateTo});
 }
-
-enum HomeViewAction {
-  find,
-  apply
-}
