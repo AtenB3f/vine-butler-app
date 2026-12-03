@@ -14,7 +14,7 @@ class ApplyPropertyOwnerViewState {
 
   bool get isPhoneValid => _phonePattern.hasMatch(phone);
 
-  bool get hasPhoneError => phone.isNotEmpty && phone != defaultPhone && !isPhoneValid;
+  bool get isPhoneError => phone.isNotEmpty && phone != defaultPhone && !isPhoneValid;
 
   bool get isCompleted => name.trim().isNotEmpty && isPhoneValid;
 

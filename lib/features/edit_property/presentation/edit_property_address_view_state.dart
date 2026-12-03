@@ -45,9 +45,9 @@ class EditPropertyAddressViewState {
 
   bool get isNotFound => query.isNotEmpty && !isSearching && results.isEmpty;
 
-  bool get hasMore => results.length < totalCount;
+  bool get isMore => results.length < totalCount;
 
-  bool get canSaveAddress => located != null;
+  bool get isLocate => located != null;
 
   Address? get _shownAddress {
     switch (step) {

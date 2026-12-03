@@ -8,7 +8,7 @@ class PropertyDetailViewState {
   final PropertyDetailEvent? event;
   final String? navigateTo;
   final bool isMapVisible;
-  final bool canWrite;
+  final bool isWritable;
 
   const PropertyDetailViewState({
     this.data,
@@ -16,7 +16,7 @@ class PropertyDetailViewState {
     this.event,
     this.navigateTo,
     this.isMapVisible = false,
-    this.canWrite = false,
+    this.isWritable = false,
   });
 
   PropertyDetailViewState copyWith({
@@ -25,7 +25,7 @@ class PropertyDetailViewState {
     PropertyDetailEvent? Function()? event,
     String? Function()? navigateTo,
     bool? isMapVisible,
-    bool? canWrite,
+    bool? isWritable,
   }) {
     return PropertyDetailViewState(
       data: data ?? this.data,
@@ -33,7 +33,7 @@ class PropertyDetailViewState {
       event: event != null ? event() : this.event,
       navigateTo: navigateTo != null ? navigateTo() : this.navigateTo,
       isMapVisible: isMapVisible ?? this.isMapVisible,
-      canWrite: canWrite ?? this.canWrite,
+      isWritable: isWritable ?? this.isWritable,
     );
   }
 }
@@ -108,7 +108,7 @@ class PropertyDetailData {
     required this.longitude,
   });
 
-  bool get hasImages => imagePaths.isNotEmpty;
+  bool get isImages => imagePaths.isNotEmpty;
 
   factory PropertyDetailData.fromDomain(Property property, {required String Function(String fileName) imagePath}) {
     final address = property.address;

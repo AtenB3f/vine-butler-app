@@ -158,8 +158,8 @@ class _EditPropertyFormState extends ConsumerState<_EditPropertyForm> {
     );
   }
 
-  void _focus(GlobalKey key, bool hasFocus) {
-    if (hasFocus) {
+  void _focus(GlobalKey key, bool isFocus) {
+    if (isFocus) {
       setState(() => _focusedKey = key);
     } else if (_focusedKey == key) {
       setState(() => _focusedKey = null);

@@ -56,7 +56,7 @@ class PropertyDetailVM extends Notifier<PropertyDetailViewState> {
 
     if (!ref.mounted) { return; }
 
-    state = state.copyWith(canWrite: isAuthorized);
+    state = state.copyWith(isWritable: isAuthorized);
   }
 
   Future<void> _delete() async {

@@ -196,7 +196,7 @@ void main() {
 
   test('주소 저장에 실패하면 false를 돌려주고 주소를 바꾸지 않는다', () async {
     await load();
-    repository.shouldFailSave = true;
+    repository.isFailSave = true;
 
     final isSaved = await container.read(editPropertyVMProvider('a').notifier).saveAddress(gangnamAddress.copyWith(detailAddress: '303호'));
 
@@ -252,7 +252,7 @@ void main() {
   });
 
   test('저장에 실패하면 저장 실패 이벤트를 보낸다', () async {
-    repository.shouldFailSave = true;
+    repository.isFailSave = true;
     await load();
 
     await save();

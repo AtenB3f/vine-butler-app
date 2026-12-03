@@ -108,7 +108,7 @@ void main() {
 
     expect(state().step, EditPropertyAddressStep.confirm);
     expect(state().located!.latitude, 37.3595033);
-    expect(state().canSaveAddress, isTrue);
+    expect(state().isLocate, isTrue);
     expect(state().detailAddress, '');
     expect(state().unitAddress, '정자동 178-1');
 
@@ -146,7 +146,7 @@ void main() {
   });
 
   test('저장에 실패하면 오류 메시지를 보내고 닫지 않는다', () async {
-    propertyRepository.shouldFailSave = true;
+    propertyRepository.isFailSave = true;
 
     action(const EditPropertyAddressAction.saveDetail());
     await Future<void>.delayed(Duration.zero);

@@ -8,7 +8,7 @@ import 'package:vine_butler/shared/utils/utils.dart';
 
 class EditPropertyOptions extends ConsumerStatefulWidget {
   final String id;
-  final void Function(GlobalKey key, bool hasFocus) onFocus;
+  final void Function(GlobalKey key, bool isFocus) onFocus;
 
   const EditPropertyOptions({super.key, required this.id, required this.onFocus});
 
@@ -87,7 +87,7 @@ class _EditPropertyOptionsState extends ConsumerState<EditPropertyOptions> {
           ),
           controller: _memoController,
           onChange: (memo) => _viewModel.action(EditPropertyAction.changeMemo(memo)),
-          onFocus: (hasFocus) => widget.onFocus(_memoKey, hasFocus),
+          onFocus: (isFocus) => widget.onFocus(_memoKey, isFocus),
         ),
       ],
     );

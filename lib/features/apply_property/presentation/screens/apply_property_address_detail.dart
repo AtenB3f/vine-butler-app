@@ -31,7 +31,7 @@ class _ApplyPropertyAddressDetailState extends ConsumerState<ApplyPropertyAddres
     final viewModel = ref.read(applyPropertyAddressVMProvider.notifier);
     final address = state.selected!;
     final located = state.located;
-    final detail = state.hasDetailAddress ? ', ${state.detailAddress.trim()}' : '';
+    final detail = state.isDetailAddr ? ', ${state.detailAddress.trim()}' : '';
 
     return AppKeyboardScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
@@ -43,7 +43,7 @@ class _ApplyPropertyAddressDetailState extends ConsumerState<ApplyPropertyAddres
           Padding(
             padding: const EdgeInsets.only(top: 64),
             child: AppFontStyle.header1.text(
-              state.hasDetailAddress ? '이 주소가 맞으신가요?' : '상세 주소를 입력해주세요.',
+              state.isDetailAddr ? '이 주소가 맞으신가요?' : '상세 주소를 입력해주세요.',
               TextColor.dark,
             ),
           ),
@@ -57,7 +57,7 @@ class _ApplyPropertyAddressDetailState extends ConsumerState<ApplyPropertyAddres
             controller: _detailController,
             onChange: (detailAddress) =>
                 viewModel.action(ApplyPropertyAddressAction.inputDetail(detailAddress)),
-            onFocus: (hasFocus) => setState(() => _focusedKey = hasFocus ? _detailKey : null),
+            onFocus: (isFocus) => setState(() => _focusedKey = isFocus ? _detailKey : null),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -21,7 +21,7 @@ class PropertyDetailMedia extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = context.isMobile ? 246.0 : 240.0;
 
-    if (!data.hasImages) { return SizedBox(height: height, width: double.infinity, child: PropertyDetailMap(data: data)); }
+    if (!data.isImages) { return SizedBox(height: height, width: double.infinity, child: PropertyDetailMap(data: data)); }
 
     if (!context.isMobile) {
       return SizedBox(

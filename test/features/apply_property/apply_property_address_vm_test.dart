@@ -172,7 +172,7 @@ void main() {
     test('끝까지 이어 붙이고 더 없으면 요청하지 않는다', () async {
       await searchFirstPage();
       expect(state().results, hasLength(10));
-      expect(state().hasMore, isTrue);
+      expect(state().isMore, isTrue);
 
       action(const ApplyPropertyAddressAction.loadMore());
       await Future<void>.delayed(Duration.zero);
@@ -182,7 +182,7 @@ void main() {
       action(const ApplyPropertyAddressAction.loadMore());
       await Future<void>.delayed(Duration.zero);
       expect(state().results, hasLength(25));
-      expect(state().hasMore, isFalse);
+      expect(state().isMore, isFalse);
 
       action(const ApplyPropertyAddressAction.loadMore());
       await Future<void>.delayed(Duration.zero);
@@ -242,7 +242,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(repository.pages, [1, 2]);
-      expect(state().hasMore, isFalse);
+      expect(state().isMore, isFalse);
     });
 
     test('주소를 선택한 뒤에는 다음 페이지를 요청하지 않는다', () async {
@@ -263,7 +263,7 @@ void main() {
       action(ApplyPropertyAddressAction.select(selected));
 
       expect(state().isLocating, isTrue);
-      expect(state().canProceed, isFalse);
+      expect(state().isLocate, isFalse);
 
       await Future<void>.delayed(Duration.zero);
 
@@ -272,7 +272,7 @@ void main() {
       expect(state().located!.roadAddress, bundangCandidate.roadAddress);
       expect(state().located!.latitude, 37.3595033);
       expect(state().located!.longitude, 127.105216);
-      expect(state().canProceed, isTrue);
+      expect(state().isLocate, isTrue);
     });
 
     test('좌표를 얻기 전에는 다음으로 이동하지 않는다', () {
@@ -299,7 +299,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(state().isLocating, isFalse);
-      expect(state().canProceed, isFalse);
+      expect(state().isLocate, isFalse);
       expect(state().errorMessage, isNotNull);
     });
 
@@ -310,7 +310,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(state().isLocating, isFalse);
-      expect(state().canProceed, isFalse);
+      expect(state().isLocate, isFalse);
       expect(state().errorMessage, isNotNull);
     });
 
@@ -339,11 +339,11 @@ void main() {
       action(const ApplyPropertyAddressAction.inputDetail('202호'));
 
       expect(state().detailAddress, '202호');
-      expect(state().hasDetailAddress, isTrue);
+      expect(state().isDetailAddr, isTrue);
 
       action(const ApplyPropertyAddressAction.inputDetail('   '));
 
-      expect(state().hasDetailAddress, isFalse);
+      expect(state().isDetailAddr, isFalse);
     });
 
     test('다른 주소를 선택하면 상세 주소를 비운다', () {
@@ -370,7 +370,7 @@ void main() {
 
       action(const ApplyPropertyAddressAction.next());
 
-      expect(state().hasDetailAddress, isFalse);
+      expect(state().isDetailAddr, isFalse);
       expect(state().navigateTo, isNotNull);
     });
   });

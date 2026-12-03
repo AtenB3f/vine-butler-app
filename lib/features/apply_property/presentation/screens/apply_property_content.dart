@@ -64,8 +64,8 @@ class _ApplyPropertyContentState extends ConsumerState<ApplyPropertyContent> {
     super.dispose();
   }
 
-  void _onFocus(ApplyPropertyPriceField field, bool hasFocus) {
-    if (hasFocus) {
+  void _onFocus(ApplyPropertyPriceField field, bool isFocus) {
+    if (isFocus) {
       widget.onFocusedKeyChange(_fieldKeys[field]);
       _viewModel.action(ApplyPropertyTypeAction.edit(field));
       return;

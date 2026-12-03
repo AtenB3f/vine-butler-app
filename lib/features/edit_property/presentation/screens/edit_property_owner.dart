@@ -7,7 +7,7 @@ import 'package:vine_butler/shared/utils/utils.dart';
 
 class EditPropertyOwner extends ConsumerStatefulWidget {
   final String id;
-  final void Function(GlobalKey key, bool hasFocus) onFocus;
+  final void Function(GlobalKey key, bool isFocus) onFocus;
 
   const EditPropertyOwner({super.key, required this.id, required this.onFocus});
 
@@ -55,12 +55,12 @@ class _EditPropertyOwnerState extends ConsumerState<EditPropertyOwner> {
           ),
           controller: _nameController,
           onChange: (name) => _viewModel.action(EditPropertyAction.changeOwnerName(name)),
-          onFocus: (hasFocus) => widget.onFocus(_nameKey, hasFocus),
+          onFocus: (isFocus) => widget.onFocus(_nameKey, isFocus),
         ),
         AppTextField(
           key: _phoneKey,
           viewState: AppTextFieldViewState(
-            status: state.hasPhoneError ? AppTextFieldStatus.error : AppTextFieldStatus.normal,
+            status: state.isPhoneError ? AppTextFieldStatus.error : AppTextFieldStatus.normal,
             title: '임대인 휴대폰 번호',
             placeholder: '휴대폰 번호를 입력하세요.',
             keyboardType: AppTextFieldKeyboardType.number,
@@ -68,7 +68,7 @@ class _EditPropertyOwnerState extends ConsumerState<EditPropertyOwner> {
           ),
           controller: _phoneController,
           onChange: (phone) => _viewModel.action(EditPropertyAction.changeOwnerPhone(phone)),
-          onFocus: (hasFocus) => widget.onFocus(_phoneKey, hasFocus),
+          onFocus: (isFocus) => widget.onFocus(_phoneKey, isFocus),
         ),
       ],
     );

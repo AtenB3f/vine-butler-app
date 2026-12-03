@@ -107,7 +107,7 @@ class _EditPropertyAddressScreenState extends ConsumerState<EditPropertyAddressS
       ),
       controller: _detailController,
       onChange: (detailAddress) => _viewModel.action(EditPropertyAddressAction.inputDetail(detailAddress)),
-      onFocus: (hasFocus) => setState(() => _focusedKey = hasFocus ? _detailKey : null),
+      onFocus: (isFocus) => setState(() => _focusedKey = isFocus ? _detailKey : null),
     );
   }
 
@@ -270,7 +270,7 @@ class _EditPropertyAddressScreenState extends ConsumerState<EditPropertyAddressS
             onTap: () => _viewModel.action(const EditPropertyAddressAction.retry()),
           ),
           FillButton(
-            type: state.canSaveAddress ? FillButtonType.medium : FillButtonType.gray,
+            type: state.isLocate ? FillButtonType.medium : FillButtonType.gray,
             size: BoxButtonSize.large,
             text: '저장',
             onTap: () => _viewModel.action(const EditPropertyAddressAction.saveAddress()),
