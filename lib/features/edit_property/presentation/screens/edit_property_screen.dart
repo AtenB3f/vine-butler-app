@@ -133,7 +133,7 @@ class _EditPropertyFormState extends ConsumerState<_EditPropertyForm> {
         EditPropertyPriceField.monthlyRent => EditPropertyAction.changeMonthlyRent(value.toDouble()),
         EditPropertyPriceField.maintenanceCost => EditPropertyAction.changeMaintenanceCost(value.toDouble()),
       }),
-      onConfirm: () => viewModel.action(const EditPropertyAction.nextField()),
+      onConfirm: () => viewModel.action(const EditPropertyAction.next()),
     );
   }
 

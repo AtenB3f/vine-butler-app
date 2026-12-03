@@ -126,7 +126,7 @@ class PropertyListScreen extends ConsumerWidget {
 
     return PropertySearchOverlay(
       isVisible: state.status == PropertySearchStatus.open,
-      onDismiss: () => viewModel.action(const PropertyListAction.panel(false)),
+      onDismiss: () => viewModel.action(const PropertyListAction.togglePanel(false)),
       searchResults: [
         for (final item in state.searchResults)
           PropertySearchResultItem(
@@ -137,8 +137,8 @@ class PropertyListScreen extends ConsumerWidget {
       ],
       filterPanel: PropertyFilterPanel(
         data: state.filter,
-        onFilter: (data) => viewModel.action(PropertyListAction.filtering(data)),
-        onCollapse: () => viewModel.action(const PropertyListAction.panel(false)),
+        onFilter: (data) => viewModel.action(PropertyListAction.filter(data)),
+        onCollapse: () => viewModel.action(const PropertyListAction.togglePanel(false)),
       ),
       child: Scaffold(
         primary: false,
@@ -148,7 +148,7 @@ class PropertyListScreen extends ConsumerWidget {
             PropertyFilterTags(
               query: state.query,
               filter: state.filter,
-              onFilter: (data) => viewModel.action(PropertyListAction.filtering(data)),
+              onFilter: (data) => viewModel.action(PropertyListAction.filter(data)),
               onClearQuery: () => viewModel.action(const PropertyListAction.search('')),
             ),
             Expanded(
@@ -263,9 +263,9 @@ class _HomeBannerState extends ConsumerState<_HomeBanner> {
       controller: _controller,
       onChange: (query) => vm.action(PropertyListAction.search(query)),
       onFocus: (hasFocus) {
-        if (hasFocus) { vm.action(const PropertyListAction.panel(true)); }
+        if (hasFocus) { vm.action(const PropertyListAction.togglePanel(true)); }
       },
-      onSearchTap: () => vm.action(PropertyListAction.panel(!widget.isOpen)),
+      onSearchTap: () => vm.action(PropertyListAction.togglePanel(!widget.isOpen)),
     );
   }
 }

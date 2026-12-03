@@ -74,8 +74,8 @@ sealed class PropertyListAction {
   const factory PropertyListAction.navigate([String? path]) = _Navigate;
   const factory PropertyListAction.search(String query) = _Search;
   const factory PropertyListAction.select(String id) = _Select;
-  const factory PropertyListAction.panel(bool isPresented) = _Panel;
-  const factory PropertyListAction.filtering(PropertyFilterData data) = _Filtering;
+  const factory PropertyListAction.togglePanel(bool isPresented) = _TogglePanel;
+  const factory PropertyListAction.filter(PropertyFilterData data) = _Filter;
   const factory PropertyListAction.selectItem(String id) = _SelectItem;
   const factory PropertyListAction.changeMedia(PropertyPreviewMedia media) = _ChangeMedia;
 }
@@ -98,16 +98,16 @@ class _Select extends PropertyListAction {
   const _Select(this.id);
 }
 
-class _Panel extends PropertyListAction {
+class _TogglePanel extends PropertyListAction {
   final bool isPresented;
 
-  const _Panel(this.isPresented);
+  const _TogglePanel(this.isPresented);
 }
 
-class _Filtering extends PropertyListAction {
+class _Filter extends PropertyListAction {
   final PropertyFilterData data;
 
-  const _Filtering(this.data);
+  const _Filter(this.data);
 }
 
 // Desktop Only
@@ -163,10 +163,10 @@ class PropertyListVM extends Notifier<PropertyListViewState> {
         state = state.copyWith(status: PropertySearchStatus.select);
         _navigate(PropertyDetailRoute(id: id).location);
 
-      case _Panel(:final isPresented):
+      case _TogglePanel(:final isPresented):
         state = state.copyWith(status: isPresented ? PropertySearchStatus.open : PropertySearchStatus.close);
 
-      case _Filtering(:final data):
+      case _Filter(:final data):
         state = state.copyWith(filter: data);
         _filtering(state);
 

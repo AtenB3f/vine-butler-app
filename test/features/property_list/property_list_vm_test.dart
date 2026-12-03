@@ -109,7 +109,7 @@ void main() {
 
     test('필터가 바뀌면 필터 조건으로 다시 요청한다', () {
       action(
-        const PropertyListAction.filtering(
+        const PropertyListAction.filter(
           PropertyFilterData(
             transactionType: PropertyTransactionType.rent,
             propertyTypes: {PropertyType.villa},
@@ -129,7 +129,7 @@ void main() {
     });
 
     test('금액이 최댓값이면 금액 정렬을 하지 않는다', () {
-      action(const PropertyListAction.filtering(PropertyFilterData(transactionType: PropertyTransactionType.buy)));
+      action(const PropertyListAction.filter(PropertyFilterData(transactionType: PropertyTransactionType.buy)));
 
       expect(repository.requests.last.price, isNull);
     });
@@ -137,10 +137,10 @@ void main() {
 
   test('필터를 바꿔도 검색어와 패널 상태를 유지하고 새 조건으로 다시 요청한다', () {
     action(const PropertyListAction.search('테헤란'));
-    action(const PropertyListAction.panel(true));
+    action(const PropertyListAction.togglePanel(true));
 
     action(
-      const PropertyListAction.filtering(
+      const PropertyListAction.filter(
         PropertyFilterData(transactionType: PropertyTransactionType.buy, propertyTypes: {PropertyType.apartment}),
       ),
     );
