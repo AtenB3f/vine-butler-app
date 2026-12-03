@@ -2,13 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/features/edit_property/edit_property_vm.dart';
 import 'package:vine_butler/features/edit_property/presentation/edit_property_view_state.dart';
-import 'package:vine_butler/features/edit_property/presentation/screens/edit_property_deal.dart';
-import 'package:vine_butler/features/edit_property/presentation/screens/edit_property_images.dart';
-import 'package:vine_butler/features/edit_property/presentation/screens/edit_property_options.dart';
-import 'package:vine_butler/features/edit_property/presentation/screens/edit_property_owner.dart';
+import 'package:vine_butler/features/edit_property/presentation/screens/edit_property_content.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class EditPropertyScreen extends ConsumerWidget {
@@ -93,23 +89,7 @@ class _EditPropertyFormState extends ConsumerState<_EditPropertyForm> {
           child: AppKeyboardScrollView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
             focusedKey: _focusedKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 40,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 16,
-                  children: [
-                    _address(state),
-                    EditPropertyImages(id: widget.id),
-                  ],
-                ),
-                EditPropertyDeal(id: widget.id, onFocus: _focus),
-                EditPropertyOwner(id: widget.id, onFocus: _focus),
-                EditPropertyOptions(id: widget.id, onFocus: _focus),
-              ],
-            ),
+            child: EditPropertyContent(id: widget.id, onFocus: _focus),
           ),
         ),
         PriceKeypad.animated(keypad: editingField == null ? null : _keypad(state, editingField)),
@@ -134,27 +114,6 @@ class _EditPropertyFormState extends ConsumerState<_EditPropertyForm> {
         EditPropertyPriceField.maintenanceCost => EditPropertyAction.changeMaintenanceCost(value.toDouble()),
       }),
       onConfirm: () => viewModel.action(const EditPropertyAction.next()),
-    );
-  }
-
-  Widget _address(EditPropertyViewState state) {
-    return Pressable(
-      onTap: () => EditPropertyAddressRoute(id: widget.id).push(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 4,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 12,
-            children: [
-              Flexible(child: AppFontStyle.header1.text(state.unitAddress, TextColor.dark)),
-              AppIcons.editLG(TextColor.dark),
-            ],
-          ),
-          AppFontStyle.sub1.text(state.regionAddress, TextColor.dark),
-        ],
-      ),
     );
   }
 
