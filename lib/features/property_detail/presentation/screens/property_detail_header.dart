@@ -23,7 +23,7 @@ class PropertyDetailHeader extends ConsumerWidget {
           PropertyDetailMedia(
             data: data,
             isMapVisible: isMapVisible,
-            onToggleMap: () => ref.read(propertyDetailVMProvider(id).notifier).action(PropertyDetailAction.toggleMap),
+            onToggleMap: () => ref.read(propertyDetailVMProvider(id).notifier).action(const PropertyDetailAction.toggleMap()),
           ),
         PropertyDetailAddress(data: data),
       ],

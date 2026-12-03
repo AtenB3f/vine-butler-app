@@ -148,7 +148,7 @@ void main() {
 
     container.listen(propertyDetailVMProvider('a'), (_, next) => statuses.add(next.status));
     await Future<void>.delayed(Duration.zero);
-    container.read(propertyDetailVMProvider('a').notifier).action(PropertyDetailAction.toggleMap);
+    container.read(propertyDetailVMProvider('a').notifier).action(const PropertyDetailAction.toggleMap());
     statuses.clear();
     await load();
     action(const EditPropertyBasicAction.changePrice(20000000));

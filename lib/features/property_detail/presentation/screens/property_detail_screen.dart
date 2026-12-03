@@ -151,7 +151,7 @@ class PropertyDetailScreen extends ConsumerWidget {
 
     if (isConfirmed != true || !context.mounted) { return; }
 
-    ref.read(propertyDetailVMProvider(id).notifier).action(PropertyDetailAction.delete);
+    ref.read(propertyDetailVMProvider(id).notifier).action(const PropertyDetailAction.delete());
   }
 
   void _onEvent(BuildContext context, PropertyDetailEvent event) {
