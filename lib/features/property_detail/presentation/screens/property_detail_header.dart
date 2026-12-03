@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/features/property_detail/presentation/property_detail_view_state.dart';
+import 'package:vine_butler/features/property_detail/presentation/view_state/property_detail_view_state.dart';
 import 'package:vine_butler/features/property_detail/presentation/screens/property_detail_address.dart';
 import 'package:vine_butler/features/property_detail/presentation/screens/property_detail_media.dart';
-import 'package:vine_butler/features/property_detail/property_detail_vm.dart';
+import 'package:vine_butler/features/property_detail/viewmodel/property_detail_vm.dart';
 
 class PropertyDetailHeader extends ConsumerWidget {
   final String id;

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/router/app_router.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_filter_tags.dart';
+import 'package:vine_butler/features/property_filter/presentation/screens/property_filter_tags.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_list_item.dart';
-import 'package:vine_butler/features/property_list/property_list_vm.dart';
+import 'package:vine_butler/features/property_list/viewmodel/property_list_vm.dart';
 
 class PropertyListContent extends ConsumerWidget {
   const PropertyListContent({super.key});

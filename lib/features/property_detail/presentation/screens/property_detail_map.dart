@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/network/api_env.dart';
 import 'package:vine_butler/core/shared/app_manager.dart';
-import 'package:vine_butler/features/property_detail/presentation/property_detail_view_state.dart';
+import 'package:vine_butler/features/property_detail/presentation/view_state/property_detail_view_state.dart';
 
 class PropertyDetailMap extends StatelessWidget {
   final PropertyDetailData? data;

@@ -13,8 +13,8 @@ import 'package:vine_butler/core/di/providers.dart';
 import 'package:vine_butler/core/network/api_env.dart';
 import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/core/shared/app_manager.dart';
-import 'package:vine_butler/features/property_list/property_list_vm.dart';
-import 'package:vine_butler/features/splash/presentation/launch_screen.dart';
+import 'package:vine_butler/features/property_list/viewmodel/property_list_vm.dart';
+import 'package:vine_butler/features/splash/presentation/screens/launch_screen.dart';
 import 'package:vine_butler/shared/utils/config.dart';
 import 'package:window_manager/window_manager.dart';
 

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/router/app_router.dart';
-import 'package:vine_butler/features/property_detail/presentation/property_detail_view_state.dart';
+import 'package:vine_butler/features/property_detail/presentation/view_state/property_detail_view_state.dart';
 import 'package:vine_butler/features/property_detail/presentation/screens/property_detail_content.dart';
-import 'package:vine_butler/features/property_detail/property_detail_vm.dart';
+import 'package:vine_butler/features/property_detail/viewmodel/property_detail_vm.dart';
 
 /// 데스크톱 지도 탭 오른쪽 매물 상세
 class MapDetailSide extends ConsumerWidget {

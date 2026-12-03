@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/features/splash/presentation/launch_screen.dart';
+import 'package:vine_butler/features/splash/presentation/screens/launch_screen.dart';
 import 'package:vine_butler/features/splash/presentation/screens/splash_content.dart';
-import 'package:vine_butler/features/splash/presentation/splash_view_state.dart';
-import 'package:vine_butler/features/splash/splash_vm.dart';
+import 'package:vine_butler/features/splash/presentation/view_state/splash_view_state.dart';
+import 'package:vine_butler/features/splash/viewmodel/splash_vm.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class SplashScreen extends ConsumerWidget {

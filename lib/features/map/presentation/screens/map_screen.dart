@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/shared/app_manager.dart';
-import 'package:vine_butler/features/map/map_vm.dart';
-import 'package:vine_butler/features/map/presentation/map_view_state.dart';
+import 'package:vine_butler/features/map/viewmodel/map_vm.dart';
+import 'package:vine_butler/features/map/presentation/view_state/map_view_state.dart';
 import 'package:vine_butler/features/map/presentation/screens/map_content.dart';
 import 'package:vine_butler/features/map/presentation/screens/map_detail_side.dart';
-import 'package:vine_butler/features/property_list/presentation/property_filter_view_state.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_filter_panel.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_search_overlay.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_search_result_item.dart';
+import 'package:vine_butler/features/property_filter/presentation/view_state/property_filter_view_state.dart';
+import 'package:vine_butler/features/property_filter/presentation/screens/property_filter_panel.dart';
+import 'package:vine_butler/features/property_search/presentation/screens/property_search_overlay.dart';
+import 'package:vine_butler/features/property_search/presentation/screens/property_search_result_item.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class MapScreen extends ConsumerWidget {

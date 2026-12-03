@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/features/property_write/property_write_vm.dart';
+import 'package:vine_butler/features/property_write/viewmodel/property_write_vm.dart';
 
 class PropertyWriteImages extends ConsumerWidget {
   final PropertyWriteArgs args;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/features/find_property/find_property_vm.dart';
+import 'package:vine_butler/features/find_property/viewmodel/find_property_vm.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class FindPropertyBuildingType extends ConsumerWidget {

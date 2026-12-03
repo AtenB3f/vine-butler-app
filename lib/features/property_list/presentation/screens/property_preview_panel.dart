@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/network/api_env.dart';
 import 'package:vine_butler/features/map/presentation/screens/map_property_card.dart';
-import 'package:vine_butler/features/property_list/presentation/property_preview_view_state.dart';
+import 'package:vine_butler/features/property_list/presentation/view_state/property_preview_view_state.dart';
 
 class PropertyPreviewPanel extends StatelessWidget {
   final PropertyPreviewViewState viewState;

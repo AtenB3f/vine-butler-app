@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/features/apply_property/apply_property_type_vm.dart';
-import 'package:vine_butler/features/apply_property/presentation/apply_property_type_view_state.dart';
-import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_building_type.dart';
+import 'package:vine_butler/features/apply_property/viewmodel/apply_property_vm.dart';
+import 'package:vine_butler/features/apply_property/presentation/view_state/apply_property_view_state.dart';
+import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_building.dart';
 import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_price.dart';
 import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_transaction.dart';
 
@@ -12,7 +12,7 @@ class ApplyPropertyContent extends ConsumerStatefulWidget {
 
   const ApplyPropertyContent({super.key, required this.onFocusedKeyChange});
 
-  static PriceKeypad? keypad(ApplyPropertyTypeViewState state, ApplyPropertyTypeVM viewModel) {
+  static PriceKeypad? keypad(ApplyPropertyViewState state, ApplyPropertyVM viewModel) {
     final field = state.editingField;
 
     if (field == null) { return null; }
@@ -27,11 +27,11 @@ class ApplyPropertyContent extends ConsumerStatefulWidget {
       key: ValueKey(field),
       viewState: PriceKeypadViewState(value: amount.toInt()),
       onChanged: (value) => viewModel.action(switch (field) {
-        ApplyPropertyPriceField.price => ApplyPropertyTypeAction.changePrice(value.toDouble()),
-        ApplyPropertyPriceField.monthlyRent => ApplyPropertyTypeAction.changeMonthlyRent(value.toDouble()),
-        ApplyPropertyPriceField.maintenanceCost => ApplyPropertyTypeAction.changeMaintenanceCost(value.toDouble()),
+        ApplyPropertyPriceField.price => ApplyPropertyAction.changePrice(value.toDouble()),
+        ApplyPropertyPriceField.monthlyRent => ApplyPropertyAction.changeMonthlyRent(value.toDouble()),
+        ApplyPropertyPriceField.maintenanceCost => ApplyPropertyAction.changeMaintenanceCost(value.toDouble()),
       }),
-      onConfirm: () => viewModel.action(const ApplyPropertyTypeAction.next()),
+      onConfirm: () => viewModel.action(const ApplyPropertyAction.next()),
     );
   }
 
@@ -47,7 +47,7 @@ class _ApplyPropertyContentState extends ConsumerState<ApplyPropertyContent> {
     for (final field in ApplyPropertyPriceField.values) field: GlobalKey(),
   };
 
-  ApplyPropertyTypeVM get _viewModel => ref.read(applyPropertyTypeVMProvider.notifier);
+  ApplyPropertyVM get _viewModel => ref.read(applyPropertyVMProvider.notifier);
 
   @override
   void initState() {
@@ -69,18 +69,18 @@ class _ApplyPropertyContentState extends ConsumerState<ApplyPropertyContent> {
   void _onFocus(ApplyPropertyPriceField field, bool isFocus) {
     if (isFocus) {
       widget.onFocusedKeyChange(_fieldKeys[field]);
-      _viewModel.action(ApplyPropertyTypeAction.edit(field));
+      _viewModel.action(ApplyPropertyAction.edit(field));
       return;
     }
     if (_focusNodes.values.any((node) => node.hasFocus)) { return; }
 
     widget.onFocusedKeyChange(null);
-    _viewModel.action(const ApplyPropertyTypeAction.edit(null));
+    _viewModel.action(const ApplyPropertyAction.edit(null));
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(applyPropertyTypeVMProvider.select((state) => state.editingField), (_, field) {
+    ref.listen(applyPropertyVMProvider.select((state) => state.editingField), (_, field) {
       for (final MapEntry(key: nodeField, value: node) in _focusNodes.entries) {
         if (nodeField == field && !node.hasFocus) { node.requestFocus(); }
         if (field == null && node.hasFocus) { node.unfocus(); }
@@ -92,7 +92,7 @@ class _ApplyPropertyContentState extends ConsumerState<ApplyPropertyContent> {
       spacing: 40,
       children: [
         const ApplyPropertyTransaction(),
-        const ApplyPropertyBuildingType(),
+        const ApplyPropertyBuilding(),
         ApplyPropertyPrice(focusNodes: _focusNodes, fieldKeys: _fieldKeys),
       ],
     );
