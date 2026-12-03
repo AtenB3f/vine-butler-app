@@ -49,12 +49,6 @@ enum PropertyDetailEvent {
   failDelete,
 }
 
-enum PropertyDetailAction {
-  fetch,
-  toggleMap,
-  delete,
-}
-
 class PropertyDetailData {
   final List<String> imagePaths;
   final String unitAddress; // 상세주소

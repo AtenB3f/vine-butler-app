@@ -8,7 +8,6 @@ import 'package:vine_butler/domain/model/property_image.dart';
 import 'package:vine_butler/domain/repository/image_storage.dart';
 import 'package:vine_butler/domain/property_type.dart';
 import 'package:vine_butler/features/edit_property/basic/presentation/view_state/edit_property_basic_view_state.dart';
-import 'package:vine_butler/features/property_detail/presentation/view_state/property_detail_view_state.dart';
 import 'package:vine_butler/features/property_detail/viewmodel/property_detail_vm.dart';
 
 final editPropertyBasicVMProvider =
@@ -332,7 +331,7 @@ class EditPropertyBasicVM extends Notifier<EditPropertyBasicViewState> {
 
       if (!ref.mounted) { return; }
 
-      ref.read(propertyDetailVMProvider(id).notifier).action(PropertyDetailAction.fetch);
+      ref.read(propertyDetailVMProvider(id).notifier).action(const PropertyDetailAction.fetch());
       _sendEvent(EditPropertyEvent.save);
     } catch (_) {
       if (!ref.mounted) { return; }

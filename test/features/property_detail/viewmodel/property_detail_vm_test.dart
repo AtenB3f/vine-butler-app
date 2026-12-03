@@ -168,7 +168,7 @@ void main() {
   });
 
   group('삭제', () {
-    void delete() => container.read(propertyDetailVMProvider('a').notifier).action(PropertyDetailAction.delete);
+    void delete() => container.read(propertyDetailVMProvider('a').notifier).action(const PropertyDetailAction.delete());
 
     test('삭제하면 매물을 지우고 삭제 이벤트를 보낸다', () async {
       repository.property = _property();

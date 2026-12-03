@@ -6,6 +6,26 @@ import 'package:vine_butler/features/property_detail/presentation/view_state/pro
 final propertyDetailVMProvider =
     NotifierProvider.family<PropertyDetailVM, PropertyDetailViewState, String>(PropertyDetailVM.new);
 
+sealed class PropertyDetailAction {
+  const PropertyDetailAction();
+
+  const factory PropertyDetailAction.fetch() = _Fetch;
+  const factory PropertyDetailAction.toggleMap() = _ToggleMap;
+  const factory PropertyDetailAction.delete() = _Delete;
+}
+
+class _Fetch extends PropertyDetailAction {
+  const _Fetch();
+}
+
+class _ToggleMap extends PropertyDetailAction {
+  const _ToggleMap();
+}
+
+class _Delete extends PropertyDetailAction {
+  const _Delete();
+}
+
 class PropertyDetailVM extends Notifier<PropertyDetailViewState> {
   PropertyDetailVM(this.id);
 
@@ -20,13 +40,13 @@ class PropertyDetailVM extends Notifier<PropertyDetailViewState> {
 
   void action(PropertyDetailAction action) {
     switch (action) {
-      case PropertyDetailAction.fetch:
+      case _Fetch():
         _fetch();
 
-      case PropertyDetailAction.toggleMap:
+      case _ToggleMap():
         state = state.copyWith(isMapVisible: !state.isMapVisible);
 
-      case PropertyDetailAction.delete:
+      case _Delete():
         _delete();
     }
   }

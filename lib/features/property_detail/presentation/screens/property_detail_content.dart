@@ -59,6 +59,6 @@ class PropertyDetailContent extends ConsumerWidget {
 
     if (!context.mounted) { return; }
 
-    ref.read(propertyDetailVMProvider(id).notifier).action(PropertyDetailAction.fetch);
+    ref.read(propertyDetailVMProvider(id).notifier).action(const PropertyDetailAction.fetch());
   }
 }
