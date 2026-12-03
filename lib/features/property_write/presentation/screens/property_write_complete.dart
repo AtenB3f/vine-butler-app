@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/features/property_write/presentation/property_write_view_state.dart';
+import 'package:vine_butler/features/property_write/presentation/view_state/property_write_view_state.dart';
 import 'package:vine_butler/features/property_write/presentation/screens/property_write_body.dart';
 import 'package:vine_butler/features/property_write/presentation/screens/property_write_header.dart';
 import 'package:vine_butler/features/property_write/presentation/screens/property_write_images.dart';
 import 'package:vine_butler/features/property_write/presentation/screens/property_write_title.dart';
-import 'package:vine_butler/features/property_write/property_write_vm.dart';
+import 'package:vine_butler/features/property_write/viewmodel/property_write_vm.dart';
 
 class PropertyWriteComplete extends ConsumerWidget {
   final PropertyWriteArgs args;

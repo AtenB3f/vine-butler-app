@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/features/property_list/presentation/property_filter_view_state.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_filter_tags.dart';
+import 'package:vine_butler/features/property_filter/presentation/view_state/property_filter_view_state.dart';
+import 'package:vine_butler/features/property_filter/presentation/screens/property_filter_tags.dart';
 
 class MapTopSection extends StatelessWidget {
   final String query;

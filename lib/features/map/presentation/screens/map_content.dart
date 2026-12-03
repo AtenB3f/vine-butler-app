@@ -5,12 +5,12 @@ import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/network/api_env.dart';
 import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/core/shared/app_manager.dart';
-import 'package:vine_butler/features/map/map_vm.dart';
-import 'package:vine_butler/features/map/presentation/map_property_card_view_state.dart';
-import 'package:vine_butler/features/map/presentation/map_view_state.dart';
+import 'package:vine_butler/features/map/viewmodel/map_vm.dart';
+import 'package:vine_butler/features/map/presentation/view_state/map_property_card_view_state.dart';
+import 'package:vine_butler/features/map/presentation/view_state/map_view_state.dart';
 import 'package:vine_butler/features/map/presentation/screens/map_property_card.dart';
 import 'package:vine_butler/features/map/presentation/screens/map_top_section.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_filter_tags.dart';
+import 'package:vine_butler/features/property_filter/presentation/screens/property_filter_tags.dart';
 
 class MapContent extends ConsumerWidget {
   const MapContent({super.key});

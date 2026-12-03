@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/main_shell.dart';
 import 'package:vine_butler/components/responsive.dart';
-import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_address_screen.dart';
-import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_extra_screen.dart';
-import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_owner_screen.dart';
-import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_tab.dart';
-import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_type_screen.dart';
-import 'package:vine_butler/features/edit_property/presentation/screens/edit_property_address_screen.dart';
-import 'package:vine_butler/features/edit_property/presentation/screens/edit_property_screen.dart';
+import 'package:vine_butler/features/apply_property/address/presentation/screens/apply_property_address_screen.dart';
+import 'package:vine_butler/features/apply_property/extra/presentation/screens/apply_property_extra_screen.dart';
+import 'package:vine_butler/features/apply_property/owner/presentation/screens/apply_property_owner_screen.dart';
+import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_desktop_screen.dart';
+import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_mobile_screen.dart';
+import 'package:vine_butler/features/edit_property/address/presentation/screens/edit_property_address_screen.dart';
+import 'package:vine_butler/features/edit_property/basic/presentation/screens/edit_property_basic_screen.dart';
 import 'package:vine_butler/features/find_property/presentation/screens/find_property_screen.dart';
 import 'package:vine_butler/features/home/presentation/screens/home_screen.dart';
 import 'package:vine_butler/features/map/presentation/screens/map_screen.dart';
 import 'package:vine_butler/features/property_detail/presentation/screens/property_detail_screen.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_list_screen.dart';
-import 'package:vine_butler/features/property_write/presentation/property_write_view_state.dart';
+import 'package:vine_butler/features/property_write/presentation/view_state/property_write_view_state.dart';
 import 'package:vine_butler/features/property_write/presentation/screens/property_write_screen.dart';
 import 'package:vine_butler/features/splash/presentation/screens/splash_screen.dart';
 
@@ -123,7 +123,7 @@ class ApplyPropertyRoute extends GoRouteData with $ApplyPropertyRoute {
   const ApplyPropertyRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => context.isDesktop ? const ApplyPropertyTab() : const ApplyPropertyTypeScreen();
+  Widget build(BuildContext context, GoRouterState state) => context.isDesktop ? const ApplyPropertyDesktopScreen() : const ApplyPropertyMobileScreen();
 }
 
 @TypedGoRoute<ApplyPropertyAddressRoute>(path: '/apply-property/address')
@@ -167,7 +167,7 @@ class EditPropertyRoute extends GoRouteData with $EditPropertyRoute {
   final String id;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => EditPropertyScreen(id: id);
+  Widget build(BuildContext context, GoRouterState state) => EditPropertyBasicScreen(id: id);
 }
 
 @TypedGoRoute<EditPropertyAddressRoute>(path: '/property/:id/edit/address')

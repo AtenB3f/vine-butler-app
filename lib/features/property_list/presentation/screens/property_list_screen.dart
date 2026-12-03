@@ -4,15 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/core/shared/app_manager.dart';
-import 'package:vine_butler/features/property_list/presentation/property_filter_view_state.dart';
-import 'package:vine_butler/features/property_list/presentation/property_preview_view_state.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_filter_panel.dart';
+import 'package:vine_butler/features/property_filter/presentation/view_state/property_filter_view_state.dart';
+import 'package:vine_butler/features/property_list/presentation/view_state/property_preview_view_state.dart';
+import 'package:vine_butler/features/property_filter/presentation/screens/property_filter_panel.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_list_content.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_preview_panel.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_search_overlay.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_search_result_item.dart';
-import 'package:vine_butler/features/property_list/property_list_event_vm.dart';
-import 'package:vine_butler/features/property_list/property_list_vm.dart';
+import 'package:vine_butler/features/property_search/presentation/screens/property_search_overlay.dart';
+import 'package:vine_butler/features/property_search/presentation/screens/property_search_result_item.dart';
+import 'package:vine_butler/features/property_list/viewmodel/property_list_event_vm.dart';
+import 'package:vine_butler/features/property_list/viewmodel/property_list_vm.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class PropertyListScreen extends ConsumerWidget {

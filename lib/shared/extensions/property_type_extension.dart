@@ -1,6 +1,6 @@
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/domain/property_type.dart';
-import 'package:vine_butler/features/property_list/presentation/property_filter_view_state.dart';
+import 'package:vine_butler/features/property_filter/presentation/view_state/property_filter_view_state.dart';
 
 extension PropertyTransactionTypeExtension on PropertyTransactionType {
   String get label {

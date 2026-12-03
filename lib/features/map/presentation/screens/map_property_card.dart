@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/features/map/presentation/map_property_card_view_state.dart';
+import 'package:vine_butler/features/map/presentation/view_state/map_property_card_view_state.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class MapPropertyCard extends StatelessWidget {

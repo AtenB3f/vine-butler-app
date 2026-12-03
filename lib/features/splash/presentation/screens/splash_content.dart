@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/features/splash/presentation/splash_view_state.dart';
-import 'package:vine_butler/features/splash/splash_vm.dart';
+import 'package:vine_butler/features/splash/presentation/view_state/splash_view_state.dart';
+import 'package:vine_butler/features/splash/viewmodel/splash_vm.dart';
 
 class SplashContent extends ConsumerWidget {
   const SplashContent({super.key});
