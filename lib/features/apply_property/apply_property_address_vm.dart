@@ -13,6 +13,7 @@ final applyPropertyAddressVMProvider = NotifierProvider.autoDispose<ApplyPropert
 sealed class ApplyPropertyAddressAction {
   const ApplyPropertyAddressAction();
 
+  const factory ApplyPropertyAddressAction.navigate([String? path]) = _Navigate;
   const factory ApplyPropertyAddressAction.search(String query) = _Search;
   const factory ApplyPropertyAddressAction.select(AddressResultViewState address) = _Select;
   const factory ApplyPropertyAddressAction.next() = _Next;
@@ -20,6 +21,12 @@ sealed class ApplyPropertyAddressAction {
   const factory ApplyPropertyAddressAction.clearError() = _ClearError;
   const factory ApplyPropertyAddressAction.loadMore() = _LoadMore;
   const factory ApplyPropertyAddressAction.inputDetail(String detailAddress) = _InputDetail;
+}
+
+class _Navigate extends ApplyPropertyAddressAction {
+  final String? path;
+
+  const _Navigate([this.path]);
 }
 
 class _Search extends ApplyPropertyAddressAction {
@@ -72,6 +79,9 @@ class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
 
   void action(ApplyPropertyAddressAction action) {
     switch (action) {
+      case _Navigate(:final path):
+        _navigate(path);
+
       case _Search(:final query):
         const minQueryLength = 3;
         final requestId = _cancelSearch();
@@ -102,7 +112,7 @@ class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
       case _Next():
         if (!state.canProceed) { return; }
 
-        state = state.copyWith(navigateTo: () => const ApplyPropertyOwnerRoute().location);
+        _navigate(const ApplyPropertyOwnerRoute().location);
 
       case _Reset():
         _cancelSearch();
@@ -122,8 +132,8 @@ class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
     }
   }
 
-  void popNavigation() {
-    state = state.copyWith(navigateTo: () => null);
+  void _navigate(String? path) {
+    state = state.copyWith(navigateTo: () => path);
   }
 
   int _cancelSearch() {

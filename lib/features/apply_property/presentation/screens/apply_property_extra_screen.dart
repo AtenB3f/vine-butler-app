@@ -46,7 +46,7 @@ class _ApplyPropertyExtraScreenState extends ConsumerState<ApplyPropertyExtraScr
 
     ref.handleEvent(
       applyPropertyExtraVMProvider.select((state) => state.navigateTo),
-      consume: () => viewModel.action(const ApplyPropertyExtraAction.popNavigation()),
+      consume: () => viewModel.action(const ApplyPropertyExtraAction.navigate()),
       onEvent: (location) => context.go(location),
     );
 

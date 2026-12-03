@@ -72,7 +72,7 @@ class MapVM extends Notifier<MapViewState> {
       case _OpenSettings():
         ref.read(locationRepositoryProvider).openSettings();
 
-      case _ConsumeEvent():
+      case _Consume():
         state = state.copyWith(event: () => null);
     }
   }
@@ -274,7 +274,7 @@ sealed class MapAction {
   const factory MapAction.locate() = _Locate;
   const factory MapAction.camera(NaverMapCamera camera) = _Camera;
   const factory MapAction.openSettings() = _OpenSettings;
-  const factory MapAction.consumeEvent() = _ConsumeEvent;
+  const factory MapAction.consume() = _Consume;
 }
 
 class _Select extends MapAction {
@@ -319,6 +319,6 @@ class _OpenSettings extends MapAction {
   const _OpenSettings();
 }
 
-class _ConsumeEvent extends MapAction {
-  const _ConsumeEvent();
+class _Consume extends MapAction {
+  const _Consume();
 }

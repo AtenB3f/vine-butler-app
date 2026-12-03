@@ -67,7 +67,7 @@ void main() {
     start(TargetPlatform.iOS);
     await Future<void>.delayed(Duration.zero);
 
-    action(const SplashAction.popNavigation());
+    action(const SplashAction.navigate());
 
     expect(state().navigateTo, isNull);
   });

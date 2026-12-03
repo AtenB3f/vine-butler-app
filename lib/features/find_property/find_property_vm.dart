@@ -10,12 +10,19 @@ final findPropertyVMProvider = NotifierProvider<FindPropertyVM, FindPropertyView
 sealed class FindPropertyAction {
   const FindPropertyAction();
 
+  const factory FindPropertyAction.navigate([String? path]) = _Navigate;
   const factory FindPropertyAction.selectTransactionType(PropertyTransactionType type) = _SelectTransactionType;
   const factory FindPropertyAction.togglePropertyType(PropertyTypeFilterOption option) = _TogglePropertyType;
   const factory FindPropertyAction.changePrice(double price) = _ChangePrice;
   const factory FindPropertyAction.edit(FindPropertyPriceField? field) = _Edit;
   const factory FindPropertyAction.nextField() = _NextField;
   const factory FindPropertyAction.next() = _Next;
+}
+
+class _Navigate extends FindPropertyAction {
+  final String? path;
+
+  const _Navigate([this.path]);
 }
 
 class _SelectTransactionType extends FindPropertyAction {
@@ -75,6 +82,9 @@ class FindPropertyVM extends Notifier<FindPropertyViewState> {
 
   void action(FindPropertyAction action) {
     switch (action) {
+      case _Navigate(:final path):
+        _navigate(path);
+
       case _SelectTransactionType(:final type):
         state = state.copyWith(
           transactionType: () => state.transactionType == type ? null : type,
@@ -109,11 +119,12 @@ class FindPropertyVM extends Notifier<FindPropertyViewState> {
           ..action(const PropertyListAction.search(''))
           ..action(const PropertyListAction.panel(false))
           ..action(PropertyListAction.filtering(filter));
-        state = FindPropertyViewState.initial().copyWith(navigateTo: () => const PropertyListRoute().location);
+        state = FindPropertyViewState.initial();
+        _navigate(const PropertyListRoute().location);
     }
   }
 
-  void navigate([String? path]) {
+  void _navigate(String? path) {
     state = state.copyWith(navigateTo: () => path);
   }
 }

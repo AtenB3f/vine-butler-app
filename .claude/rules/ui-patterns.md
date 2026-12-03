@@ -155,8 +155,10 @@ func header(_ t: String) -> some View Widget _header(BuildContext c, WidgetRef r
 2. Action 하위 클래스는 **private**(`_Search`, `_Select` …)로 VM 파일 안에 둔다.
 3. `sealed` 기반 클래스의 **`const factory` 생성자로 노출**한다. 다른 파일에서 하위 클래스를 직접 만들 수 없다.
 4. factory 이름 규칙은 `.claude/rules/dart-style.md`의 "파일 / 네이밍"을 따른다 (간결한 동사원형).
-5. **Screen에서 ViewModel을 호출할 때는 무조건 `~Action`을 통해 호출한다.** VM의 개별 public 메서드(`changeName()` 등)를 화면이 직접 호출하지 않는다. `popNavigation()`도 예외 없이 Action으로 호출하는 것이 규칙이다.
+5. **Screen에서 ViewModel을 호출할 때는 무조건 `~Action`을 통해 호출한다.** VM의 개별 public 메서드(`changeName()` 등)를 화면이 직접 호출하지 않는다. `navigate()`도 예외 없이 Action으로 호출하는 것이 규칙이다.
 6. 값이 없는 액션은 `const XxxAction.next()`로 호출한다.
+7. `action()`은 화면(사용자 입력)에서 VM으로 들어오는 진입점이다. VM 안에서 자기 메서드를 부르거나 다른 VM의 메서드를 부를 때(예: `EditPropertyAddressVM`이 `EditPropertyVM.saveAddress()`의 결과를 받음)는 Action 없이 직접 호출한다.
+8. 네비게이션은 `XxxAction.navigate([String? path])` 하나로 처리한다. `null`이면 이동을 소비(리셋)하고, 경로가 있으면 그 경로로 이동한다.
 
 ```dart
 // VM 파일
@@ -214,7 +216,7 @@ viewModel.action(ApplyPropertyOwnerAction.changeName(name)); // ✓
 ## 5. 네비게이션 · 일회성 이벤트
 
 - 화면 이동 실행(`context.push`/`pop`/`go`)은 항상 View에서 한다. VM은 라우터를 호출하지 않는다.
-- 비즈니스 결과로 이동할 때: VM이 ViewState의 `navigateTo`에 `XxxRoute().location`을 세팅 → 화면이 `ref.handleEvent`로 감지해 이동 → 소비(`popNavigation`)로 리셋.
+- 비즈니스 결과로 이동할 때: VM이 ViewState의 `navigateTo`에 `XxxRoute().location`을 세팅 → 화면이 `ref.handleEvent`로 감지해 이동 → 소비(`navigate()`)로 리셋.
 - 이벤트 필드는 소비 후 반드시 리셋한다. 값 동등성을 쓰는 상태에서 같은 이벤트가 연달아 와도 다시 감지되게 하기 위해서다.
 - 탭 전환·탭 루트 복귀처럼 화면 구조에 종속된 네비게이션은 View에 남긴다. 이 패턴은 비즈니스 로직이 정하는 이동에만 쓴다.
 - 경로 문자열 리터럴은 쓰지 않는다 (`const ApplyPropertyOwnerRoute().location`).
@@ -224,7 +226,7 @@ viewModel.action(ApplyPropertyOwnerAction.changeName(name)); // ✓
 ```dart
 ref.handleEvent(
   applyPropertyOwnerVMProvider.select((state) => state.navigateTo),
-  consume: () => viewModel.action(const ApplyPropertyOwnerAction.popNavigation()),
+  consume: () => viewModel.action(const ApplyPropertyOwnerAction.navigate()),
   onEvent: (location) => context.push(location),
 );
 

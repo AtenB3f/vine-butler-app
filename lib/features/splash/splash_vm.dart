@@ -13,9 +13,15 @@ final splashVMProvider = NotifierProvider.autoDispose<SplashVM, SplashViewState>
 sealed class SplashAction {
   const SplashAction();
 
+  const factory SplashAction.navigate([String? path]) = _Navigate;
   const factory SplashAction.update() = _Update;
   const factory SplashAction.close() = _Close;
-  const factory SplashAction.popNavigation() = _PopNavigation;
+}
+
+class _Navigate extends SplashAction {
+  final String? path;
+
+  const _Navigate([this.path]);
 }
 
 class _Update extends SplashAction {
@@ -24,10 +30,6 @@ class _Update extends SplashAction {
 
 class _Close extends SplashAction {
   const _Close();
-}
-
-class _PopNavigation extends SplashAction {
-  const _PopNavigation();
 }
 
 class SplashVM extends Notifier<SplashViewState> {
@@ -41,15 +43,19 @@ class SplashVM extends Notifier<SplashViewState> {
 
   void action(SplashAction action) {
     switch (action) {
+      case _Navigate(:final path):
+        _navigate(path);
+
       case _Update():
         _update();
 
       case _Close():
         _exit();
-
-      case _PopNavigation():
-        state = state.copyWith(navigateTo: () => null);
     }
+  }
+
+  void _navigate(String? path) {
+    state = state.copyWith(navigateTo: () => path);
   }
 
   Future<void> _check() async {
@@ -115,6 +121,6 @@ class SplashVM extends Notifier<SplashViewState> {
     final isDesktop = defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows;
     final location = isDesktop ? const PropertyListRoute().location : const HomeRoute().location;
 
-    state = state.copyWith(navigateTo: () => location);
+    _navigate(location);
   }
 }

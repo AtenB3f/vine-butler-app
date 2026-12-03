@@ -19,7 +19,7 @@ class ApplyPropertyAddressScreen extends ConsumerWidget {
     // 네비게이션
     ref.handleEvent(
       applyPropertyAddressVMProvider.select((state) => state.navigateTo),
-      consume: viewModel.popNavigation,
+      consume: () => viewModel.action(const ApplyPropertyAddressAction.navigate()),
       onEvent: (location) => context.push(location),
     );
 

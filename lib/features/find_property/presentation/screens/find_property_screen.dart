@@ -56,7 +56,7 @@ class _FindPropertyScreenState extends ConsumerState<FindPropertyScreen> {
 
     ref.handleEvent(
       findPropertyVMProvider.select((state) => state.navigateTo),
-      consume: viewModel.navigate,
+      consume: () => viewModel.action(const FindPropertyAction.navigate()),
       onEvent: (location) => context.go(location),
     );
 

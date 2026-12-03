@@ -17,7 +17,7 @@ class SplashScreen extends ConsumerWidget {
 
     ref.handleEvent(
       splashVMProvider.select((state) => state.navigateTo),
-      consume: () => viewModel.action(const SplashAction.popNavigation()),
+      consume: () => viewModel.action(const SplashAction.navigate()),
       onEvent: (location) {
         context.go(location);
         LaunchScreen.release();

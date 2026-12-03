@@ -37,7 +37,7 @@ class _ApplyPropertyOwnerScreenState extends ConsumerState<ApplyPropertyOwnerScr
 
     ref.handleEvent(
       applyPropertyOwnerVMProvider.select((state) => state.navigateTo),
-      consume: () => viewModel.action(const ApplyPropertyOwnerAction.popNavigation()),
+      consume: () => viewModel.action(const ApplyPropertyOwnerAction.navigate()),
       onEvent: (location) => context.push(location),
     );
 

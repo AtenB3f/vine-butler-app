@@ -15,6 +15,7 @@ final applyPropertyExtraVMProvider =
 sealed class ApplyPropertyExtraAction {
   const ApplyPropertyExtraAction();
 
+  const factory ApplyPropertyExtraAction.navigate([String? path]) = _Navigate;
   const factory ApplyPropertyExtraAction.selectSuretyInsurance(bool isAvailable) = _SelectSuretyInsurance;
   const factory ApplyPropertyExtraAction.selectLoan(bool hasLoan) = _SelectLoan;
   const factory ApplyPropertyExtraAction.selectParking(bool isAvailable) = _SelectParking;
@@ -25,7 +26,12 @@ sealed class ApplyPropertyExtraAction {
   const factory ApplyPropertyExtraAction.changeMemo(String memo) = _ChangeMemo;
   const factory ApplyPropertyExtraAction.save() = _Save;
   const factory ApplyPropertyExtraAction.clearError() = _ClearError;
-  const factory ApplyPropertyExtraAction.popNavigation() = _PopNavigation;
+}
+
+class _Navigate extends ApplyPropertyExtraAction {
+  final String? path;
+
+  const _Navigate([this.path]);
 }
 
 class _SelectSuretyInsurance extends ApplyPropertyExtraAction {
@@ -82,10 +88,6 @@ class _ClearError extends ApplyPropertyExtraAction {
   const _ClearError();
 }
 
-class _PopNavigation extends ApplyPropertyExtraAction {
-  const _PopNavigation();
-}
-
 class ApplyPropertyExtraVM extends Notifier<ApplyPropertyExtraViewState> {
   static const List<int> roomCountOptions = [1, 2, 3, 4];
 
@@ -109,6 +111,9 @@ class ApplyPropertyExtraVM extends Notifier<ApplyPropertyExtraViewState> {
 
   void action(ApplyPropertyExtraAction action) {
     switch (action) {
+      case _Navigate(:final path):
+        _navigate(path);
+
       case _SelectSuretyInsurance(:final isAvailable):
         state = state.copyWith(
           isAvailableSuretyInsurance: () => state.isAvailableSuretyInsurance == isAvailable ? null : isAvailable,
@@ -147,10 +152,11 @@ class ApplyPropertyExtraVM extends Notifier<ApplyPropertyExtraViewState> {
 
       case _ClearError():
         state = state.copyWith(errorMessage: () => null);
-
-      case _PopNavigation():
-        state = state.copyWith(navigateTo: () => null);
     }
+  }
+
+  void _navigate(String? path) {
+    state = state.copyWith(navigateTo: () => path);
   }
 
   Future<void> _save() async {
@@ -191,7 +197,8 @@ class ApplyPropertyExtraVM extends Notifier<ApplyPropertyExtraViewState> {
       ref.invalidate(applyPropertyTypeVMProvider);
       ref.invalidate(applyPropertyAddressVMProvider);
       ref.invalidate(applyPropertyOwnerVMProvider);
-      state = ApplyPropertyExtraViewState(navigateTo: const PropertyListRoute().location);
+      state = const ApplyPropertyExtraViewState();
+      _navigate(const PropertyListRoute().location);
     } catch (_) {
       state = state.copyWith(isSaving: false, errorMessage: () => '매물을 저장하지 못했습니다. 다시 시도해주세요.');
     }

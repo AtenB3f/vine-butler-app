@@ -47,7 +47,7 @@ class _EditPropertyAddressScreenState extends ConsumerState<EditPropertyAddressS
 
     ref.handleEvent(
       provider.select((state) => state.isCompleted ? true : null),
-      consume: _viewModel.consumeCompleted,
+      consume: () => _viewModel.action(const EditPropertyAddressAction.consume()),
       onEvent: (_) => context.pop(),
     );
 

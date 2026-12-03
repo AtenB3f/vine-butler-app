@@ -24,7 +24,7 @@ class _ApplyPropertyTypeScreenState extends ConsumerState<ApplyPropertyTypeScree
 
     ref.handleEvent(
       applyPropertyTypeVMProvider.select((state) => state.navigateTo),
-      consume: viewModel.popNavigation,
+      consume: () => viewModel.action(const ApplyPropertyTypeAction.navigate()),
       onEvent: (location) => context.push(location),
     );
 

@@ -25,6 +25,7 @@ sealed class EditPropertyAddressAction {
   const factory EditPropertyAddressAction.saveDetail() = _SaveDetail;
   const factory EditPropertyAddressAction.saveAddress() = _SaveAddress;
   const factory EditPropertyAddressAction.clearError() = _ClearError;
+  const factory EditPropertyAddressAction.consume() = _Consume;
 }
 
 class _Search extends EditPropertyAddressAction {
@@ -67,6 +68,10 @@ class _SaveAddress extends EditPropertyAddressAction {
 
 class _ClearError extends EditPropertyAddressAction {
   const _ClearError();
+}
+
+class _Consume extends EditPropertyAddressAction {
+  const _Consume();
 }
 
 class EditPropertyAddressVM extends Notifier<EditPropertyAddressViewState> {
@@ -154,11 +159,10 @@ class EditPropertyAddressVM extends Notifier<EditPropertyAddressViewState> {
 
       case _ClearError():
         state = state.copyWith(errorMessage: () => null);
-    }
-  }
 
-  void consumeCompleted() {
-    state = state.copyWith(isCompleted: false);
+      case _Consume():
+        state = state.copyWith(isCompleted: false);
+    }
   }
 
   Future<void> _save(Address address) async {

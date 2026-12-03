@@ -23,7 +23,7 @@ class EditPropertyScreen extends ConsumerWidget {
 
     ref.handleEvent(
       editPropertyVMProvider(id).select((state) => state.event),
-      consume: viewModel.sendEvent,
+      consume: () => viewModel.action(const EditPropertyAction.consume()),
       onEvent: (event) => _onEvent(context, event),
     );
 
