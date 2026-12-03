@@ -7,7 +7,9 @@ import 'package:vine_butler/core/shared/app_manager.dart';
 import 'package:vine_butler/features/apply_property/apply_property_address_vm.dart';
 
 class ApplyPropertyAddressDetail extends ConsumerStatefulWidget {
-  const ApplyPropertyAddressDetail({super.key});
+  final ValueChanged<GlobalKey?> onFocusedKeyChange;
+
+  const ApplyPropertyAddressDetail({super.key, required this.onFocusedKeyChange});
 
   @override
   ConsumerState<ApplyPropertyAddressDetail> createState() => _ApplyPropertyAddressDetailState();
@@ -17,7 +19,6 @@ class _ApplyPropertyAddressDetailState extends ConsumerState<ApplyPropertyAddres
   late final TextEditingController _detailController =
       TextEditingController(text: ref.read(applyPropertyAddressVMProvider).detailAddress);
   final GlobalKey _detailKey = GlobalKey();
-  GlobalKey? _focusedKey;
 
   @override
   void dispose() {
@@ -33,51 +34,47 @@ class _ApplyPropertyAddressDetailState extends ConsumerState<ApplyPropertyAddres
     final located = state.located;
     final detail = state.isDetailAddr ? ', ${state.detailAddress.trim()}' : '';
 
-    return AppKeyboardScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-      focusedKey: _focusedKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 64),
-            child: AppFontStyle.header1.text(
-              state.isDetailAddr ? '이 주소가 맞으신가요?' : '상세 주소를 입력해주세요.',
-              TextColor.dark,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 16,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 64),
+          child: AppFontStyle.header1.text(
+            state.isDetailAddr ? '이 주소가 맞으신가요?' : '상세 주소를 입력해주세요.',
+            TextColor.dark,
           ),
-          AppTextField(
-            key: _detailKey,
-            viewState: const AppTextFieldViewState(
-              status: AppTextFieldStatus.normal,
-              title: '상세 주소',
-              placeholder: 'ex) 101호',
-            ),
-            controller: _detailController,
-            onChange: (detailAddress) =>
-                viewModel.action(ApplyPropertyAddressAction.inputDetail(detailAddress)),
-            onFocus: (isFocus) => setState(() => _focusedKey = isFocus ? _detailKey : null),
+        ),
+        AppTextField(
+          key: _detailKey,
+          viewState: const AppTextFieldViewState(
+            status: AppTextFieldStatus.normal,
+            title: '상세 주소',
+            placeholder: 'ex) 101호',
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
-            children: [
-              AppFontStyle.sub2.text('${address.address}$detail', TextColor.dark),
-              AppFontStyle.body2.text('${address.lotAddress}$detail', TextColor.medium),
-            ],
+          controller: _detailController,
+          onChange: (detailAddress) =>
+              viewModel.action(ApplyPropertyAddressAction.inputDetail(detailAddress)),
+          onFocus: (isFocus) => widget.onFocusedKeyChange(isFocus ? _detailKey : null),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            AppFontStyle.sub2.text('${address.address}$detail', TextColor.dark),
+            AppFontStyle.body2.text('${address.lotAddress}$detail', TextColor.medium),
+          ],
+        ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: located == null
+                ? const ColoredBox(color: BaseColor.light)
+                : _map(located.latitude, located.longitude),
           ),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: located == null
-                  ? const ColoredBox(color: BaseColor.light)
-                  : _map(located.latitude, located.longitude),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

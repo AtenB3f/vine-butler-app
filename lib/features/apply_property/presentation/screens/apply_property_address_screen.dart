@@ -4,15 +4,21 @@ import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/features/apply_property/apply_property_address_vm.dart';
 import 'package:vine_butler/features/apply_property/presentation/apply_property_address_view_state.dart';
-import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_address_detail.dart';
-import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_address_input.dart';
+import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_address_content.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
-class ApplyPropertyAddressScreen extends ConsumerWidget {
+class ApplyPropertyAddressScreen extends ConsumerStatefulWidget {
   const ApplyPropertyAddressScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ApplyPropertyAddressScreen> createState() => _ApplyPropertyAddressScreenState();
+}
+
+class _ApplyPropertyAddressScreenState extends ConsumerState<ApplyPropertyAddressScreen> {
+  GlobalKey? _focusedKey;
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(applyPropertyAddressVMProvider);
     final viewModel = ref.read(applyPropertyAddressVMProvider.notifier);
 
@@ -37,6 +43,12 @@ class ApplyPropertyAddressScreen extends ConsumerWidget {
       if (selected != null) { FocusManager.instance.primaryFocus?.unfocus(); }
     });
 
+    ref.listen(applyPropertyAddressVMProvider.select((state) => state.isMapVisible), (_, isMapVisible) {
+      if (!isMapVisible) { setState(() => _focusedKey = null); }
+    });
+
+    final content = ApplyPropertyAddressContent(onFocusedKeyChange: (key) => setState(() => _focusedKey = key));
+
     return AppScaffold(
       title: '매물 등록',
       leftIcon: AppIcons.chevronLeftMD,
@@ -44,7 +56,13 @@ class ApplyPropertyAddressScreen extends ConsumerWidget {
       body: Column(
         children: [
           Expanded(
-            child: state.isMapVisible ? const ApplyPropertyAddressDetail() : const ApplyPropertyAddressInput(),
+            child: state.isMapVisible
+                ? AppKeyboardScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+                    focusedKey: _focusedKey,
+                    child: content,
+                  )
+                : content,
           ),
           _buttons(state, viewModel),
         ],
