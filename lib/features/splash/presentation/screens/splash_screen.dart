@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/features/splash/presentation/launch_screen.dart';
+import 'package:vine_butler/features/splash/presentation/screens/splash_content.dart';
 import 'package:vine_butler/features/splash/presentation/splash_view_state.dart';
 import 'package:vine_butler/features/splash/splash_vm.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
@@ -36,43 +37,10 @@ class SplashScreen extends ConsumerWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Center(
-            child: _fadeIn(
-              context,
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppImages.splashLogo(),
-                  if (context.isDesktop && status != SplashStatus.update) ...[
-                    const SizedBox(height: 40),
-                    const SizedBox.square(
-                      dimension: 40,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(color: StateColor.dimmed, shape: BoxShape.circle),
-                        child: Center(
-                          child: AppLoadingSpinner(viewState: AppLoadingSpinnerViewState(size: AppLoadingSpinnerSize.small)),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
+          const SplashContent(),
           if (status == SplashStatus.update) _loading(),
         ],
       ),
-    );
-  }
-
-  Widget _fadeIn(BuildContext context, Widget child) {
-    if (!context.isDesktop) { return child; }
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 500),
-      builder: (context, opacity, child) => Opacity(opacity: opacity, child: child),
-      child: child,
     );
   }
 

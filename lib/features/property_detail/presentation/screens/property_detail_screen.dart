@@ -5,7 +5,7 @@ import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/core/shared/app_manager.dart';
 import 'package:vine_butler/features/property_detail/presentation/property_detail_view_state.dart';
-import 'package:vine_butler/features/property_detail/presentation/screens/property_detail_body.dart';
+import 'package:vine_butler/features/property_detail/presentation/screens/property_detail_content.dart';
 import 'package:vine_butler/features/property_detail/presentation/screens/property_detail_map.dart';
 import 'package:vine_butler/features/property_detail/property_detail_vm.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
@@ -71,7 +71,7 @@ class PropertyDetailScreen extends ConsumerWidget {
 
         if (index != null && context.mounted) { _onMenuSelect(context, ref, _visibleMenuItems(state)[index].menu); }
       },
-      body: PropertyDetailBody(id: id),
+      body: _body(state),
     );
   }
 
@@ -103,11 +103,20 @@ class PropertyDetailScreen extends ConsumerWidget {
 
               if (index != null && context.mounted) { _onMenuSelect(context, ref, _visibleMenuItems(state)[index].menu); }
             },
-            body: PropertyDetailBody(id: id),
+            body: _body(state),
           ),
         ),
         side: PropertyDetailMap(data: state.data),
       ),
+    );
+  }
+
+  Widget _body(PropertyDetailViewState state) {
+    if (state.status != PropertyDetailStatus.loaded) { return PropertyDetailContent(id: id); }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 40),
+      child: PropertyDetailContent(id: id),
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/features/apply_property/apply_property_type_vm.dart';
 import 'package:vine_butler/features/apply_property/presentation/apply_property_type_view_state.dart';
 import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_content.dart';
+import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_type_content.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class ApplyPropertyTypeScreen extends ConsumerStatefulWidget {
@@ -38,14 +39,7 @@ class _ApplyPropertyTypeScreenState extends ConsumerState<ApplyPropertyTypeScree
             child: AppKeyboardScrollView(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
               focusedKey: _focusedKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 40,
-                children: [
-                  _title(),
-                  ApplyPropertyContent(onFocusedKeyChange: (key) => setState(() => _focusedKey = key)),
-                ],
-              ),
+              child: ApplyPropertyTypeContent(onFocusedKeyChange: (key) => setState(() => _focusedKey = key)),
             ),
           ),
           PriceKeypad.animated(
@@ -54,13 +48,6 @@ class _ApplyPropertyTypeScreenState extends ConsumerState<ApplyPropertyTypeScree
           ),
         ],
       ),
-    );
-  }
-
-  Widget _title() {
-    return Padding(
-      padding: const EdgeInsets.only(top: 64),
-      child: AppFontStyle.header1.text('이 집을 맡길게요.', TextColor.dark),
     );
   }
 

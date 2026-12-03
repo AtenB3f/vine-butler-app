@@ -7,8 +7,7 @@ import 'package:vine_butler/core/shared/app_manager.dart';
 import 'package:vine_butler/features/property_list/presentation/property_filter_view_state.dart';
 import 'package:vine_butler/features/property_list/presentation/property_preview_view_state.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_filter_panel.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_filter_tags.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_list_item.dart';
+import 'package:vine_butler/features/property_list/presentation/screens/property_list_content.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_preview_panel.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_search_overlay.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_search_result_item.dart';
@@ -41,51 +40,23 @@ class PropertyListScreen extends ConsumerWidget {
 
     final state = ref.watch(propertyListVMProvider);
 
-    if (context.isMobile) {
-      return _mobileScreen(context, ref, state);
-    } else {
-      return _desktopScreen(context, ref, state);
-    }
+    if (context.isMobile) { return _list(ref, state); }
+    else { return _desktopScreen(context, ref, state); }
   }
 
-  Widget _mobileScreen(BuildContext context, WidgetRef ref, PropertyListViewState state) {
+  Widget _list(WidgetRef ref, PropertyListViewState state) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: 0,
       children: [
         _homeBanner(state),
-        Expanded(
-          child: _contents(
-            ref,
-            state,
-            listTopPadding: 20,
-            onItemTap: (id) => PropertyDetailRoute(id: id).push(context),
-          ),
-        ),
+        Expanded(child: _contents(ref, state)),
       ],
     );
   }
 
   Widget _desktopScreen(BuildContext context, WidgetRef ref, PropertyListViewState state) {
-    final list = Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      spacing: 0,
-      children: [
-        _homeBanner(state),
-        Expanded(
-          child: _contents(
-            ref,
-            state,
-            listTopPadding: 16,
-            onItemTap: (id) => ref.read(propertyListVMProvider.notifier).action(PropertyListAction.selectItem(id)),
-            onItemDetailTap: (id) => PropertyDetailRoute(id: id).push(context),
-          ),
-        ),
-      ],
-    );
-
     return ValueListenableBuilder<double>(
       valueListenable: AppManager.shared.windowSideWidth,
       builder: (context, sideWidth, _) => DesktopSplitView(
@@ -96,7 +67,7 @@ class PropertyListScreen extends ConsumerWidget {
         onResize: (width) => AppManager.shared.windowSideWidth.value = width,
         onResizeEnd: AppManager.shared.saveWindowSideWidth,
         side: _previewPanel(context, ref, state),
-        content: list,
+        content: _list(ref, state),
       ),
     );
   }
@@ -115,13 +86,7 @@ class PropertyListScreen extends ConsumerWidget {
     return _HomeBanner(status: state.bndStatus, isOpen: state.status == PropertySearchStatus.open);
   }
 
-  Widget _contents(
-    WidgetRef ref,
-    PropertyListViewState state, {
-    required double listTopPadding,
-    required ValueChanged<String> onItemTap,
-    ValueChanged<String>? onItemDetailTap,
-  }) {
+  Widget _contents(WidgetRef ref, PropertyListViewState state) {
     final viewModel = ref.read(propertyListVMProvider.notifier);
 
     return PropertySearchOverlay(
@@ -140,32 +105,7 @@ class PropertyListScreen extends ConsumerWidget {
         onFilter: (data) => viewModel.action(PropertyListAction.filter(data)),
         onCollapse: () => viewModel.action(const PropertyListAction.togglePanel(false)),
       ),
-      child: Scaffold(
-        primary: false,
-        backgroundColor: Colors.white,
-        body: Column(
-          children: [
-            PropertyFilterTags(
-              query: state.query,
-              filter: state.filter,
-              onFilter: (data) => viewModel.action(PropertyListAction.filter(data)),
-              onClearQuery: () => viewModel.action(const PropertyListAction.search('')),
-            ),
-            Expanded(
-              child: ListView.separated(
-                padding: EdgeInsets.only(top: listTopPadding, bottom: 20),
-                itemCount: state.items.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 16),
-                itemBuilder: (context, index) => PropertyListItem(
-                  viewState: state.items[index],
-                  onTap: () => onItemTap(state.items[index].id),
-                  onDetailTap: onItemDetailTap == null ? null : () => onItemDetailTap(state.items[index].id),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: const PropertyListContent(),
     );
   }
 }

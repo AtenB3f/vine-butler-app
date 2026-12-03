@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/features/apply_property/apply_property_type_vm.dart';
 import 'package:vine_butler/features/apply_property/presentation/apply_property_type_view_state.dart';
-import 'package:vine_butler/shared/extensions/extensions.dart';
+import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_building_type.dart';
+import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_price.dart';
+import 'package:vine_butler/features/apply_property/presentation/screens/apply_property_transaction.dart';
 
 class ApplyPropertyContent extends ConsumerStatefulWidget {
   final ValueChanged<GlobalKey?> onFocusedKeyChange;
@@ -78,9 +80,6 @@ class _ApplyPropertyContentState extends ConsumerState<ApplyPropertyContent> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(applyPropertyTypeVMProvider);
-    final viewModel = ref.read(applyPropertyTypeVMProvider.notifier);
-
     ref.listen(applyPropertyTypeVMProvider.select((state) => state.editingField), (_, field) {
       for (final MapEntry(key: nodeField, value: node) in _focusNodes.entries) {
         if (nodeField == field && !node.hasFocus) { node.requestFocus(); }
@@ -92,127 +91,9 @@ class _ApplyPropertyContentState extends ConsumerState<ApplyPropertyContent> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 40,
       children: [
-        _transaction(state, viewModel),
-        _propertyType(state, viewModel),
-        _price(state, viewModel),
-      ],
-    );
-  }
-
-  Widget _transaction(ApplyPropertyTypeViewState state, ApplyPropertyTypeVM viewModel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        AppFontStyle.bold1.text('거래 유형', TextColor.medium),
-        Row(
-          spacing: 6,
-          children: [
-            for (final type in ApplyPropertyTypeVM.transactionTypeOptions)
-              Expanded(
-                child: OutlineButton(
-                  type: state.transactionType == type ? type.buttonType : OutlineButtonType.gray,
-                  size: BoxButtonSize.large,
-                  text: type.label,
-                  onTap: () => viewModel.action(ApplyPropertyTypeAction.selectTransactionType(type)),
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _propertyType(ApplyPropertyTypeViewState state, ApplyPropertyTypeVM viewModel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        AppFontStyle.bold1.text('건물 유형', TextColor.medium),
-        Column(
-          spacing: 6,
-          children: [
-            for (final row in ApplyPropertyTypeVM.propertyTypeOptions)
-              Row(
-                spacing: 6,
-                children: [
-                  for (final option in row)
-                    Expanded(
-                      child: FillButton(
-                        type: state.propertyType == option ? FillButtonType.light : FillButtonType.gray,
-                        size: BoxButtonSize.medium,
-                        text: option.label,
-                        onTap: () => viewModel.action(ApplyPropertyTypeAction.selectPropertyType(option)),
-                      ),
-                    ),
-                ],
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _price(ApplyPropertyTypeViewState state, ApplyPropertyTypeVM viewModel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 20,
-      children: [
-        _amountField(
-          state: state,
-          field: ApplyPropertyPriceField.price,
-          title: state.priceLabel,
-          amount: state.price,
-          onClear: () => viewModel.action(const ApplyPropertyTypeAction.changePrice(0)),
-        ),
-        if (state.isMonthlyRentVisible)
-          _amountField(
-            state: state,
-            field: ApplyPropertyPriceField.monthlyRent,
-            title: '월세',
-            amount: state.monthlyRent,
-            onClear: () => viewModel.action(const ApplyPropertyTypeAction.changeMonthlyRent(0)),
-          ),
-        _amountField(
-          state: state,
-          field: ApplyPropertyPriceField.maintenanceCost,
-          title: '관리비',
-          amount: state.maintenanceCost,
-          zeroText: '관리비 없음',
-          onClear: () => viewModel.action(const ApplyPropertyTypeAction.changeMaintenanceCost(0)),
-        ),
-      ],
-    );
-  }
-
-  Widget _amountField({
-    required ApplyPropertyTypeViewState state,
-    required ApplyPropertyPriceField field,
-    required String title,
-    required double amount,
-    required VoidCallback onClear,
-    String? zeroText,
-  }) {
-    final focusNode = _focusNodes[field]!;
-
-    return Column(
-      key: _fieldKeys[field],
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        AppFontStyle.bold1.text(title, TextColor.medium),
-        Focus(
-          focusNode: focusNode,
-          child: PriceField(
-            viewState: PriceFieldViewState(
-              text: amount == 0 ? zeroText ?? amount.formattedKRW : amount.formattedKRW,
-              subText: amount == 0 ? null : '${amount.formattedNumber}원',
-              isFocused: state.editingField == field,
-            ),
-            onTap: focusNode.requestFocus,
-            onClear: onClear,
-          ),
-        ),
+        const ApplyPropertyTransaction(),
+        const ApplyPropertyBuildingType(),
+        ApplyPropertyPrice(focusNodes: _focusNodes, fieldKeys: _fieldKeys),
       ],
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/features/home/home_vm.dart';
+import 'package:vine_butler/features/home/presentation/screens/home_content.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -16,101 +17,13 @@ class HomeScreen extends ConsumerWidget {
       onEvent: (location) => context.push(location),
     );
 
-    if (context.isMobile) {
-      return _mobileScreen(ref);
-    } else {
-      return _desktopScreen(ref);
-    }
-  }
-
-  Column _mobileScreen(WidgetRef ref) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: 40,
       children: [
-        _homeBanner(),
-        _mobileHomeContents(ref),
-      ],
-    );
-  }
-
-  Column _desktopScreen(WidgetRef ref) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      spacing: 40,
-      children: [
-        _homeBanner(),
-        _desktopHomeContents(ref),
-      ],
-    );
-  }
-
-  Widget _homeBanner() {
-    return const AppBndNormal();
-  }
-
-  Widget _mobileHomeContents(WidgetRef ref) {
-    return Expanded(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: 40,
-        children: [
-          AppFontStyle.header1.text('어떻게 찾아 오셨나요?', TextColor.dark),
-          ImageButton(
-            image: 'Property_Find',
-            size: const Size(240, 120),
-            alignment: ContentAlignment.top,
-            spacing: 0,
-            font: AppFontStyle.sub3,
-            fontColor: TextColor.dark,
-            text: '찾아요',
-            onTap: () => ref.read(homeVMProvider.notifier).action(const HomeAction.find()),
-          ),
-          ImageButton(
-            image: 'Property_Apply',
-            size: const Size(240, 120),
-            alignment: ContentAlignment.top,
-            spacing: 0,
-            font: AppFontStyle.sub3,
-            fontColor: TextColor.dark,
-            text: '맡겨요',
-            onTap: () => ref.read(homeVMProvider.notifier).action(const HomeAction.apply()),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _desktopHomeContents(WidgetRef ref) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      spacing: 40,
-      children: [
-        AppFontStyle.header1.text('어떻게 찾아 오셨나요?', TextColor.dark),
-        ImageButton(
-          image: 'Property_Find',
-          size: const Size(160, 80),
-          alignment: ContentAlignment.top,
-          spacing: 10,
-          font: AppFontStyle.sub3,
-          fontColor: TextColor.dark,
-          text: '찾아요',
-          onTap: () => ref.read(homeVMProvider.notifier).action(const HomeAction.find()),
-        ),
-        ImageButton(
-          image: 'Property_Apply',
-          size: const Size(160, 80),
-          alignment: ContentAlignment.top,
-          spacing: 10,
-          font: AppFontStyle.sub3,
-          fontColor: TextColor.dark,
-          text: '맡겨요',
-          onTap: () => ref.read(homeVMProvider.notifier).action(const HomeAction.apply()),
-        ),
+        const AppBndNormal(),
+        if (context.isMobile) const Expanded(child: HomeContent()) else const HomeContent(),
       ],
     );
   }

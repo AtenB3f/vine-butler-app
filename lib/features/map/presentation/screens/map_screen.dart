@@ -1,19 +1,13 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/core/network/api_env.dart';
-import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/core/shared/app_manager.dart';
 import 'package:vine_butler/features/map/map_vm.dart';
-import 'package:vine_butler/features/map/presentation/map_property_card_view_state.dart';
 import 'package:vine_butler/features/map/presentation/map_view_state.dart';
+import 'package:vine_butler/features/map/presentation/screens/map_content.dart';
 import 'package:vine_butler/features/map/presentation/screens/map_detail_side.dart';
-import 'package:vine_butler/features/map/presentation/screens/map_property_card.dart';
-import 'package:vine_butler/features/map/presentation/screens/map_top_section.dart';
 import 'package:vine_butler/features/property_list/presentation/property_filter_view_state.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_filter_panel.dart';
-import 'package:vine_butler/features/property_list/presentation/screens/property_filter_tags.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_search_overlay.dart';
 import 'package:vine_butler/features/property_list/presentation/screens/property_search_result_item.dart';
 import 'package:vine_butler/shared/extensions/extensions.dart';
@@ -25,7 +19,7 @@ class MapScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mapVMProvider);
     final viewModel = ref.read(mapVMProvider.notifier);
-    final selected = state.selected;
+    final selectedId = state.selected?.id;
 
     ref.handleEvent(
       mapVMProvider.select((state) => state.event),
@@ -53,42 +47,7 @@ class MapScreen extends ConsumerWidget {
               onFilter: (data) => viewModel.action(MapAction.filter(data)),
               onCollapse: () => viewModel.action(const MapAction.togglePanel(false)),
             ),
-            child: Column(
-              children: [
-                if (context.isMobile)
-                  MapTopSection(
-                    query: state.query,
-                    filter: state.filter,
-                    onFilter: (data) => viewModel.action(MapAction.filter(data)),
-                    onClearQuery: () => viewModel.action(const MapAction.search('')),
-                    onMyLocationTap: () => viewModel.action(const MapAction.locate()),
-                  )
-                else
-                  PropertyFilterTags(
-                    query: state.query,
-                    filter: state.filter,
-                    onFilter: (data) => viewModel.action(MapAction.filter(data)),
-                    onClearQuery: () => viewModel.action(const MapAction.search('')),
-                  ),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      Positioned.fill(child: _map(state, viewModel)),
-                      if (context.isMobile)
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: _AnimatedCard(
-                            selected: selected,
-                            onTap: (id) => PropertyDetailRoute(id: id).push(context),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            child: const MapContent(),
           ),
         ),
       ],
@@ -97,7 +56,7 @@ class MapScreen extends ConsumerWidget {
     return Scaffold(
       primary: false,
       backgroundColor: StateColor.white,
-      body: context.isMobile ? map : _desktopScreen(selected?.id, map),
+      body: context.isMobile ? map : _desktopScreen(selectedId, map),
     );
   }
 
@@ -133,37 +92,6 @@ class MapScreen extends ConsumerWidget {
 
         if (isConfirmed == true) { viewModel.action(const MapAction.openSettings()); }
     }
-  }
-
-  Widget _map(MapViewState state, MapVM viewModel) {
-    final viewState = NaverMapViewState(
-      cameraLocation: (latitude: MapViewState.defaultLatitude, longitude: MapViewState.defaultLongitude),
-      userLocation: state.userLocation,
-      nearbyLocation: state.nearbyLocation,
-      zoom: state.userLocation == null ? MapViewState.defaultZoom : MapViewState.userLocationZoom,
-      clientId: ApiEnv.naverMapsClientId,
-      webServiceUrl: ApiEnv.naverMapsWebServiceUrl,
-      markers: state.markers,
-      selectedMarkerId: state.selected?.id,
-      isLoaded: state.isLoaded,
-      cameraRequestId: state.cameraRequestId,
-    );
-
-    void onMarkerTap(String id) => viewModel.action(MapAction.select(id));
-    void onMapTap() => viewModel.action(const MapAction.clear());
-
-    return switch (defaultTargetPlatform) {
-      TargetPlatform.android || TargetPlatform.iOS => NativeMap(
-          viewState: viewState,
-          onMarkerTap: onMarkerTap,
-          onMapTap: onMapTap,
-          onStopCamera: (camera) => viewModel.action(MapAction.moveCamera(camera)),
-          onInit: () => AppManager.shared.mapImagesReady,
-        ),
-      TargetPlatform.macOS => MacMap(viewState: viewState, onMarkerTap: onMarkerTap, onMapTap: onMapTap),
-      TargetPlatform.windows => WindowsMap(viewState: viewState, onMarkerTap: onMarkerTap, onMapTap: onMapTap),
-      _ => const ColoredBox(color: BaseColor.light),
-    };
   }
 }
 
@@ -206,45 +134,6 @@ class _MapBannerState extends ConsumerState<_MapBanner> {
         if (isFocus) { viewModel.action(const MapAction.togglePanel(true)); }
       },
       onSearchTap: () => viewModel.action(MapAction.togglePanel(!widget.isOpen)),
-    );
-  }
-}
-
-class _AnimatedCard extends StatefulWidget {
-  final MapPropertyCardViewState? selected;
-  final ValueChanged<String> onTap;
-
-  const _AnimatedCard({required this.selected, required this.onTap});
-
-  @override
-  State<_AnimatedCard> createState() => _AnimatedCardState();
-}
-
-class _AnimatedCardState extends State<_AnimatedCard> {
-  static const Duration _duration = Duration(milliseconds: 250);
-
-  late MapPropertyCardViewState? _card = widget.selected;
-
-  @override
-  void didUpdateWidget(covariant _AnimatedCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (widget.selected != null) { _card = widget.selected; }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final card = _card;
-    final isVisible = widget.selected != null;
-
-    return IgnorePointer(
-      ignoring: !isVisible,
-      child: AnimatedSlide(
-        offset: isVisible ? Offset.zero : const Offset(0, 1),
-        duration: _duration,
-        curve: Curves.easeOutCubic,
-        child: card == null ? const SizedBox.shrink() : MapPropertyCard(viewState: card, onTap: () => widget.onTap(card.id)),
-      ),
     );
   }
 }
