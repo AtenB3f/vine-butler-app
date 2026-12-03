@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/features/property_write/property_write_vm.dart';
 
-class PropertyWriteContentFail extends ConsumerWidget {
+class PropertyWriteFail extends ConsumerWidget {
   final PropertyWriteArgs args;
 
-  const PropertyWriteContentFail({super.key, required this.args});
+  const PropertyWriteFail({super.key, required this.args});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,12 +18,6 @@ class PropertyWriteContentFail extends ConsumerWidget {
         _guide('오류가 지속된다면\n이메일 제보를 통해 문의 바랍니다.'),
         _grayTagButton('이메일 문의하기', () => viewModel.action(const PropertyWriteAction.sendEmail())),
       ],
-    );
-    final retryButton = FillButton(
-      type: FillButtonType.medium,
-      size: BoxButtonSize.large,
-      text: '다시 시도',
-      onTap: () => viewModel.action(const PropertyWriteAction.retry()),
     );
 
     if (context.isDesktop) {
@@ -37,35 +31,32 @@ class PropertyWriteContentFail extends ConsumerWidget {
             children: [
               _header('포스트 생성을 실패하였습니다.', '다시 시도해주세요.'),
               Expanded(child: guide),
-              retryButton,
+              FillButton(
+                type: FillButtonType.medium,
+                size: BoxButtonSize.large,
+                text: '다시 시도',
+                onTap: () => viewModel.action(const PropertyWriteAction.retry()),
+              ),
             ],
           ),
         ),
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 80, 20, 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _header('포스트 생성을\n실패하였습니다.', '다시 시도해주세요.'),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 40),
-                    child: guide,
-                  ),
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 80, 20, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _header('포스트 생성을\n실패하였습니다.', '다시 시도해주세요.'),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 40),
+              child: guide,
             ),
           ),
-        ),
-        _bottomButtons([retryButton]),
-      ],
+        ],
+      ),
     );
   }
 
@@ -88,17 +79,6 @@ class PropertyWriteContentFail extends ConsumerWidget {
     return Pressable(
       onTap: onTap,
       child: GrayTag(text: text, size: GrayTagSize.medium),
-    );
-  }
-
-  Widget _bottomButtons(List<Widget> buttons) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-      decoration: const BoxDecoration(
-        color: StateColor.white,
-        boxShadow: [AppShadow.top],
-      ),
-      child: Column(spacing: 6, children: buttons),
     );
   }
 }

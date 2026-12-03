@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:vine_butler/components/components.dart';
 
-class PropertyWriteContentLoading extends StatelessWidget {
-  const PropertyWriteContentLoading({super.key});
+class PropertyWriteLoading extends StatelessWidget {
+  const PropertyWriteLoading({super.key});
 
   @override
   Widget build(BuildContext context) {
