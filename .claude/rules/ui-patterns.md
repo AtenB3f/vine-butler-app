@@ -63,19 +63,38 @@ lib/features/apply_property/
   owner/ ...                                  # type/과 같은 구성
   extra/ ...
 ```
-- 한 화면의 UI 내용이 많으면 `<화면>_screen.dart`에서 본문을 `<화면>_content.dart`로 분리합니다
-  - screen: 화면 틀(앱바, 하단 버튼, VM 구독·이벤트 처리)만 두고 본문은 content를 씁니다
-  - 소제목 없이 내용 구분이 하나인 경우: 본문 전체를 `<화면>_content.dart` 한 파일에 둡니다
-  - 소제목으로 나뉘는 섹션이 있는 경우: 섹션마다 `<화면>_<섹션>.dart` 파일로 나누고, `<화면>_content.dart`가 섹션들을 순서대로 묶습니다
-  - screen은 섹션 파일을 직접 쓰지 않고 content만 씁니다
-  - 섹션 파일은 content와 같은 `screens/` 폴더에 둡니다 (단계별 폴더가 있으면 그 단계의 `screens/`)
+- 화면은 `<화면>_screen.dart`(틀)와 `<화면>_content.dart`(내부 영역)로 나눕니다
+  - screen에는 아래만 둡니다
+    - 오버레이 UI (검색 오버레이, 떠 있는 버튼, dim 로딩, 팝업)
+    - 상단 네비게이션 (`AppScaffold` 타이틀, `AppBndNormal`·`AppBndSearch` 배너)
+    - 고정 하단 버튼 (금액 키패드 포함)
+    - 스크롤 영역 (`AppKeyboardScrollView`·`SingleChildScrollView`): screen이 감싸고 content는 그 안의 `Column`이 됩니다. 그래서 `_focusedKey`·FocusNode·controller도 screen에 두고 content에는 파라미터·콜백으로 넘깁니다
+    - VM 구독·이벤트 처리, 데스크톱 `DesktopSplitView` 틀과 side 패널
+  - 상태·단계마다 스크롤·하단 버튼이 다르면 screen에서 상태를 switch해 필요한 상태에만 감쌉니다 (가운데 정렬 화면이 스크롤에 들어가지 않게)
+  - 나머지 내부 영역은 모두 content로 옮기고, screen은 content만 씁니다
+- content 안의 **그룹**은 `<화면>_<요소명>.dart`로 나누고 content가 순서대로 묶습니다
+  - 그룹: content 페이지 `Column`에서 `spacing: 40`으로 나열된 각 요소
+  - 여러 위젯을 조합한 요소(`Column`·`Row`·private build 메서드)만 파일로 나눕니다
+  - 컴포넌트 하나나 텍스트 하나인 요소(`AppTextField`, `FillButton`, `ImageButton`, 제목 `Padding` + `header1`)는 content에 둡니다
+  - 이미 그룹 파일인 위젯 안의 `spacing: 40`은 다시 나누지 않습니다
+  - 그룹 파일끼리 같이 쓰는 작은 헬퍼(`_chip` 등)는 각 파일에 private으로 둡니다. 파일 안에서 한 번만 쓰는 묶음(`_group` 등)은 헬퍼로 빼지 않고 `build`에 바로 씁니다
+- 단계·상태에 따라 바뀌는 본문은 content 한 파일에서 switch합니다. 단계·상태별 위젯 파일(`_input`, `_loading` 등)이 있으면 그 안은 다시 나누지 않습니다
+- content와 그룹 파일은 같은 `screens/` 폴더에 둡니다 (단계별 폴더가 있으면 그 단계의 `screens/`)
 
 ```
 address/presentation/screens/
-  apply_property_address_screen.dart    # 틀 + content 사용
-  apply_property_address_content.dart   # 섹션 묶음
-  apply_property_address_input.dart     # 섹션: 주소 입력
-  apply_property_address_detail.dart    # 섹션: 상세 주소
+  apply_property_address_screen.dart    # 앱바·하단 버튼·detail 단계 스크롤 + content 사용
+  apply_property_address_content.dart   # 단계 switch
+  apply_property_address_input.dart     # 단계: 주소 입력
+  apply_property_address_detail.dart    # 단계: 상세 주소
+
+extra/presentation/screens/
+  apply_property_extra_screen.dart      # 앱바·저장 버튼·스크롤·메모 controller
+  apply_property_extra_content.dart     # 제목 + 그룹 + 메모 입력
+  apply_property_extra_options.dart     # 그룹: 보증보험·융자·주차
+  apply_property_extra_move_in_date.dart
+  apply_property_extra_room_count.dart
+  apply_property_extra_furniture.dart
 ```
 
 - 새 화면을 추가할 때 체크리스트

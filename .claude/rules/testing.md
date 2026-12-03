@@ -322,7 +322,15 @@ PNG와 같은 폴더에 둔다 (`test/screenshots/mock/<페이지명>/review.md`
   - 페이지명·상태값은 "5. 골든 테스트"의 이미지 위치 규칙과 같다. 플랫폼은 `ios`·`android`·`macos`·`windows`
   - 예: `test/screenshots/property_detail/loaded_ios.png`, `test/recordings/property_detail/loaded_android.mp4`
   - 리팩토링 비교 영상은 상태값 자리에 `before`·`after`를 쓴다 (`test/recordings/property_detail/before_ios.mp4`)
+    - before·after는 같은 폴더의 `scenario.md`대로 같은 입력값으로 녹화한다 (작성 방법은 `task-refactor` 4-2·4-3)
   - 아래 명령의 `<이름>`은 `<페이지명>/<상태값>_<플랫폼>`이다. 폴더가 없으면 `mkdir -p`로 먼저 만든다
+- 영상 비교 (macOS, Xcode의 Swift 사용, 추가 설치 없음)
+  - `swift -suppress-warnings tool/video_frames.swift <영상> <출력 폴더> [멈춘 시간=0.05] [프레임 너비=360]`
+  - 영상의 실제 프레임을 모두 읽어, 화면이 `멈춘 시간`(초) 이상 유지되고 직전에 저장한 화면과 다를 때만 저장한다. 가만히 있는 구간과 같은 화면 반복은 빠진다
+  - 출력: `001.png`… 프레임, `index.tsv`(파일·영상 시각), `sheet_01.png`…(프레임 24장씩 번호·시각을 붙인 한 장 이미지)
+  - 출력 폴더는 `<scratchpad>/frames/<페이지명>_<before|after>`로 두고, before·after의 `sheet_*.png`를 나란히 읽어 비교한다. 자세히 볼 프레임만 개별 PNG를 연다
+  - 빠르게 연속 탭한 중간 화면이 빠지면 `멈춘 시간`을 줄이고, 프레임이 너무 많으면 늘린다
+  - 긴 영상(수 분)은 1분 넘게 걸릴 수 있어 백그라운드로 실행한다
 - 기록을 남기면 "4. 상태별 화면 테스트 > 검토 기록"과 같은 형식으로 `test/screenshots/<페이지명>/review.md`를 쓴다
 - macOS에서
   - iOS 시뮬레이터 스크린샷: `xcrun simctl io booted screenshot test/screenshots/<이름>.png`
