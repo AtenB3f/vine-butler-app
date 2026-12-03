@@ -35,7 +35,12 @@ description: 작업 타입 4. 리팩토링. 동작은 그대로 두고 구조를
 - 함수명·클래스명·파일 이름 같은 네이밍 규칙을 바꾸는 경우, 린트 관련 문서(`.claude/rules/dart-style.md`, `analysis_options.yaml`)를 함께 업데이트한다
 - 수정 범위에 따른 **예상 문제 지점**을 리스트로 작성해 사용자에게 공유한다
   - 화면 확인이 필요한 테스트는 **페이지별로 단계**를 나눠 구성한다
-- 기존 유닛·통합 테스트를 실행해 정상 동작을 확인하고 결과(테스트 수·통과·실패)를 기록한다 (`flutter test`)
+- 기존 유닛·통합 테스트를 실행해 정상 동작을 확인하고 결과(테스트 수·통과·실패)를 기록한다
+  - 코드 변경 **전** `flutter test --reporter json > <scratchpad>/before.json`으로 저장한다
+  - 기본 출력은 진행 줄이 덮어써지고 병렬 실행 순서가 매번 달라 파일별 수·테스트 이름이 남지 않는다 (마지막 `+N` 총합만 믿을 수 있음)
+  - 변경 전 기록을 놓쳤으면 `origin/main` 임시 worktree에서 다시 돌린다
+    - `git worktree add --detach <scratchpad>/base origin/main` → 그 폴더에서 `flutter pub get` 후 위 명령 실행
+    - 끝나면 `git worktree remove --force <scratchpad>/base`로 지운다
 - UI 관련 리팩토링(위젯 구조·공용 컴포넌트·ViewState·화면 파일을 바꾸는 경우)이면 코드 변경 **전** 골든 기준을 만든다
   - 수정 범위의 공용 컴포넌트·페이지를 상태별로 골든 테스트로 작성하고 `flutter test --update-goldens`로 저장한다 (`.claude/rules/testing.md`의 "5. 골든 테스트")
   - `test/goldens/`에 예전 기준이 남아 있으면 지우고 새로 저장한다
@@ -46,6 +51,8 @@ description: 작업 타입 4. 리팩토링. 동작은 그대로 두고 구조를
 ## 4-3. 테스트
 - 기존 유닛·통합 테스트를 실행해 정상 동작을 확인한다
   - 코드 수정 전과 같은 결과가 나오는지 비교해 **표**로 작성한다 (테스트 파일, 전/후 통과 수, 실패 항목)
+    - `flutter test --reporter json > <scratchpad>/after.json`으로 저장하고 `dart run tool/test_compare.dart <scratchpad>/before.json <scratchpad>/after.json`으로 비교한다
+    - 출력 표(파일별 전/후 통과·실패 수, 테스트 이름 일치)를 그대로 쓴다. 전에만·후에만 있는 테스트나 결과가 바뀐 테스트가 있으면 목록이 나오고 종료 코드가 1이다
 - UI 관련 리팩토링이면 4-2의 골든 테스트를 `--update-goldens` **없이** 실행한다
   - 전부 통과해야 보이는 화면이 같다고 본다
   - 실패하면 기준을 덮어쓰지 않는다. `test/goldens/failures/`의 diff 이미지로 원인을 찾아 고치고, 원인이 의도한 변화라고 판단되면 사용자에게 diff 이미지를 보여 주고 결정을 받는다
