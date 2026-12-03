@@ -66,3 +66,4 @@ description: 작업 타입 3. 성능 개선. 메모리 사용량, DB 접근 속�
 - 사용자가 검토 후 머지했다고 알리면 `.claude/rules/git.md`의 "PR 머지 후"대로 코멘트를 로드맵에 기록한 뒤 이 대화의 작업이 끝난 것으로 본다
 - `.claude/rules/worklog.md`대로 작업 기록을 남기고 반복 패턴을 집계한다 (문서에 없는 같은 방식이 3회 이상이면 사용자에게 알림)
   - 이 작업은 새 세션 하나에서 진행하므로, 기록 front matter에 `dart run tool/harness_eval.dart session <세션 id>` 출력(토큰·진행 시간·비용·허락·계획 수정·자동 실행 등)을 붙여 넣는다 (`.claude/rules/worklog.md`의 "대화 기록에서 뽑는 값")
+  - 서브 세션(다른 세션이 시작한 사이드 세션)이면 `sessions/`·`patterns.md`에 직접 쓰지 않는다. 기록은 `.claude/rules/worklog.md`의 "위치"대로 노트 폴더에 남기고, `sessions/`로 옮기기와 패턴 집계는 메인 세션이 한다

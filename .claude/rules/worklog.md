@@ -4,8 +4,14 @@
 
 ## 위치
 - 원래 저장소 폴더의 `.claude/worklog/` (gitignore, 이 컴퓨터에만 있음)
-- worktree에서 일해도 같은 곳에 쓴다. 경로는 아래 명령으로 구한다
+- 메인 세션(원래 폴더에서 일하는 세션)은 여기에 바로 쓴다
+- worktree 세션도 같은 곳에 먼저 써 본다. 경로는 아래 명령으로 구한다
   - `echo "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.claude/worklog"`
+- 서브 세션(다른 세션이 시작한 사이드 세션)과, 권한 때문에 여기에 쓰지 못하는 worktree 세션은
+  - 앱의 사이드 세션 노트 폴더에 남긴다: `~/Library/Application Support/Claude/side-session-notes/<앱 세션 id>/` (macOS, 폴더 이름은 `local_…` 형식으로 front matter의 `session_id`와 다름)
+  - 파일 이름은 `sessions/` 규칙 그대로 쓰고, 앞에 주석·접두어를 붙이지 않는다
+  - 마지막 보고에 그 파일 경로를 적는다
+  - 메인 세션 또는 다음 세션이 파일을 `sessions/`로 옮기고 "패턴 집계"대로 `patterns.md`에 반영한다
 - 구성
   - `sessions/<yyyyMMdd-HHmm>_<skill>_<주제>.md`: 세션 하나당 기록 1개 (skill 없이 진행했으면 `none`, 주제는 영문 kebab-case)
   - `patterns.md`: 문서에 없는 작업 방식과 반복 횟수 표
@@ -17,7 +23,7 @@
 ## 기록 시점
 - `task-*` skill의 마무리 단계, skill 없이 진행한 세션은 작업을 끝낼 때
 - `task-feature`·`task-perf`·`task-refactor`·`task-release`는 작업마다 **새 세션**에서 진행하므로 세션 하나 = 기록 하나다. 마무리 단계에서 아래 "세션 지표 수집"으로 숫자를 뽑아 front matter에 넣는다
-- 서브 세션도 마지막 보고 전에 남긴다
+- 서브 세션도 마지막 보고 전에 남긴다. 단 `sessions/`·`patterns.md`에 직접 쓰지 않고 "위치"의 노트 폴더에 남기며, 옮기기와 패턴 집계는 메인 세션이 한다
 - 기록은 짧게 쓰고, 사용자에게 보여 주지 않아도 된다 (3회 알림만 전달)
 
 ## 세션 기록 형식
