@@ -27,7 +27,7 @@ paths:
 
 ### 파일 이름·위치
 - `lib/` 경로를 그대로 옮기고 파일명 끝에 `_test.dart`
-  - `lib/features/map/map_vm.dart` → `test/features/map/map_vm_test.dart`
+  - `lib/features/map/viewmodel/map_vm.dart` → `test/features/map/viewmodel/map_vm_test.dart`
   - `lib/domain/usecase/property_usecase.dart` → `test/domain/usecase/property_usecase_test.dart`
   - 예외: 데이터 변환 테스트는 `test/data/mapper/`에 모은다 (1. 유닛 테스트 "데이터 변환")
 - 종류별 파일 이름: 디자인 스펙 `<대상>_design_test.dart`, 상태별 화면 `<대상>_state_test.dart`, 골든 `<대상>_golden_test.dart`, 나머지 `<대상>_test.dart`
@@ -132,7 +132,7 @@ JSON → DTO 변환(`fromJson`)과 DTO → 도메인 모델 변환(`lib/data/map
   - 숫자가 문자열로 오는 필드(좌표 등), 타입이 다른 값이 왔을 때 동작
   - API 오류 응답 형식 (도로명주소 `errorCode` 등)
 
-### VM (`test/features/<기능>/`)
+### VM (`test/features/<기능>/viewmodel/`)
 - `ProviderContainer`에 `overrides`로 fake를 넣는다. 덮어쓰는 대상은 `lib/core/di/providers.dart`의 provider
   - **Repository provider만 fake로 덮는다.** UseCase provider는 덮지 않아서 VM → UseCase → fake Repository 흐름을 그대로 탄다
   - 기본값이 `throw UnimplementedError()`인 provider(`imageDirectoryProvider` 등, 앱 시작 때 값을 넣는 것)는 그 provider를 읽는 VM 테스트에서 **반드시 덮는다**. 빠뜨리면 테스트가 예외로 멈춘다
@@ -167,7 +167,7 @@ Future<void> load() async {
 
 - debounce가 있는 VM은 `fixtures.dart`의 `afterDebounce`만큼 기다린다 (실제 debounce 값이 바뀌면 이 상수도 바꿈)
 
-### ViewState (`test/features/<기능>/*_view_state_test.dart`)
+### ViewState (`test/features/<기능>/presentation/view_state/*_view_state_test.dart`)
 - 파생 getter(`isCompleted` 등)와 `copyWith` 리셋(`() => null`)을 검사한다
 
 ### 공용 컴포넌트 동작 (`test/components/widgets/`)
@@ -208,7 +208,7 @@ Figma에 적힌 값(글자·색·크기·여백·모서리)과 코드가 그린 
   - 크기·위치: `tester.getSize()`, `tester.getTopLeft()`로 너비·높이·여백 계산
   - 색·모서리·그림자: `Container`·`DecoratedBox`의 `decoration` 값
   - 상태값마다 바뀌는 화면은 상태별 목업(`mockPropertyDetailRent` 등)으로 각각 확인한다
-- 파일: `lib/` 경로를 따르고 이름은 `<대상>_design_test.dart` (예: `test/features/property_detail/property_detail_design_test.dart`)
+- 파일: `lib/` 경로를 따르고 이름은 `<대상>_design_test.dart` (예: `test/features/property_detail/presentation/screens/property_detail_design_test.dart`)
 - `setUpAll(loadAppFonts)`로 앱 폰트를 읽고, 화면 크기는 Figma 프레임과 같게 맞춘다
 - 실패하면 테스트 기대값을 바꾸지 않는다. 코드를 디자인에 맞추고, 디자인 쪽이 틀려 보이면(같은 요소인데 값이 다름 등) 사용자에게 알린다
 
@@ -222,7 +222,7 @@ Figma에 적힌 값(글자·색·크기·여백·모서리)과 코드가 그린 
   3. 상태별 화면 테스트를 실행해 PNG를 만든다
   4. PNG를 하나씩 열어 Figma 시안과 비교하고 `review.md`를 쓴다
   5. 사용자에게 PNG 폴더와 `review.md` 경로를 알려 주고 확인을 받는다. 사용자가 고칠 점을 말하면 고친 뒤 3부터 다시 한다
-- 테스트 파일: `lib/` 경로를 따르고 이름은 `<대상>_state_test.dart` (예: `test/features/apply_property/apply_property_type_state_test.dart`)
+- 테스트 파일: `lib/` 경로를 따르고 이름은 `<대상>_state_test.dart` (예: `test/features/apply_property/presentation/screens/apply_property_mobile_state_test.dart`)
   - 상태 묶음을 돌며 상태마다 `testWidgets` 하나를 만든다. 테스트 이름은 상태값 그대로 쓴다
   - 상태를 하나 더 보려면 **목업 묶음에 한 줄만 추가**하고 테스트 코드는 고치지 않는다
 - 상태 넣는 방법: 화면이 `ref.watch(xxxVMProvider)`로 상태를 읽으므로, VM provider를 **받은 ViewState만 돌려주는 VM**으로 덮는다
@@ -290,7 +290,7 @@ PNG와 같은 폴더에 둔다 (`test/screenshots/mock/<페이지명>/review.md`
   - 상태값은 영문 snake_case로 화면 상태를 그대로 쓴다 (`loading`, `empty`, `loaded`, `error`, `selected`, `disabled`, 거래 유형별이면 `rent`·`jeonse`·`buy`)
   - 데스크톱 레이아웃처럼 크기가 다르면 상태값 뒤에 붙인다 (`loaded_desktop.png`)
 - 테스트 파일은 `lib/` 경로를 따르고 이름은 `<대상>_golden_test.dart`
-  - `test/features/property_list/property_list_golden_test.dart`, `test/components/widgets/keypad/price_keypad_golden_test.dart`
+  - `test/features/property_list/presentation/screens/property_list_golden_test.dart`, `test/components/widgets/keypad/price_keypad_golden_test.dart`
 - 경로 지정: `matchesGoldenFile`은 기본적으로 테스트 파일 기준 상대 경로라서, `test/flutter_test_config.dart`에서 비교 기준 폴더를 `test/goldens/`로 바꾼다. 그러면 테스트에서는 `matchesGoldenFile('property_list/empty.png')`처럼 `test/goldens/` 아래 경로만 쓴다
   - `goldenFileComparator = LocalFileComparator(Uri.file('${Directory.current.path}/test/goldens/flutter_test_config.dart'))` (파일 이름은 기준 폴더를 정하는 용도라 실제로 없어도 됨)
   - 없으면 처음 골든을 만드는 작업에서 함께 만든다

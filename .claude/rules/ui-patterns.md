@@ -37,32 +37,45 @@ lib/features/<기능>/
     screens/<기능>_screen.dart                        # 화면 (public 위젯 하나)
 ```
 
-- 여러 단계로 나뉜 흐름(탭 위젯 하나에 단계별 페이지를 보여 주는 화면)은 `<기능>/` 아래를 **단계별 폴더**로 먼저 나누고, 각 단계 폴더 안을 위 구성(`viewmodel/`, `presentation/view_state/`, `presentation/screens/`)으로 나눕니다
+- 여러 화면(라우트)으로 이어지는 흐름은 `<기능>/` 아래를 **단계별 폴더**로 나누고, 각 단계 폴더 안을 위 구성(`viewmodel/`, `presentation/view_state/`, `presentation/screens/`)으로 나눕니다
   - 각 단계의 VM·ViewState·화면과 그 단계에서만 쓰는 하위 위젯은 `<기능>/<단계>/`에 둡니다
-  - 단계들을 묶는 탭·공통 틀 위젯, 두 단계 이상에서 쓰는 위젯은 `<기능>/presentation/screens/`에 둡니다
-  - 파일 이름은 폴더와 상관없이 `<기능>_<단계>_*`를 유지합니다
+  - 흐름의 첫 화면은 `<기능>/` 바로 아래 구성에 둘 수 있습니다 (`apply_property`). 이때 VM·ViewState 이름은 `<기능>_vm`·`<기능>_view_state`
+  - 같은 화면을 데스크톱·모바일로 나눠 그리면 `<기능>_desktop_screen`·`<기능>_mobile_screen`(content·title도 같은 접두어)으로 두고, 둘이 함께 쓰는 content·그룹과 함께 `<기능>/presentation/screens/`에 둡니다
+  - 단계 폴더 안 파일 이름은 `<기능>_<단계>_*`입니다
 
 ```
 lib/features/apply_property/
-  presentation/screens/
-    apply_property_tab.dart                   # 단계 탭
-    apply_property_tab_content.dart               # 단계 공통 틀
-  type/
-    viewmodel/apply_property_type_vm.dart
-    presentation/
-      view_state/apply_property_type_view_state.dart
-      screens/apply_property_type_screen.dart
+  viewmodel/apply_property_vm.dart            # 첫 화면(거래·건물·금액) VM
+  presentation/
+    view_state/apply_property_view_state.dart
+    screens/
+      apply_property_desktop_screen.dart      # 데스크톱 화면 (라우트가 isDesktop으로 고름)
+      apply_property_desktop_content.dart
+      apply_property_desktop_title.dart
+      apply_property_mobile_screen.dart       # 모바일 화면
+      apply_property_mobile_content.dart
+      apply_property_content.dart             # 데스크톱·모바일 공통 폼
+      apply_property_transaction.dart         # 그룹
+      apply_property_building.dart
+      apply_property_price.dart
   address/
     viewmodel/apply_property_address_vm.dart
     presentation/
       view_state/apply_property_address_view_state.dart
       screens/
         apply_property_address_screen.dart
+        apply_property_address_content.dart
         apply_property_address_input.dart     # address 단계 전용 위젯
         apply_property_address_detail.dart
-  owner/ ...                                  # type/과 같은 구성
+  owner/ ...                                  # address/와 같은 구성
   extra/ ...
+
+lib/features/edit_property/                   # 모든 단계를 폴더로 나눈 예
+  basic/                                      # edit_property_basic_vm·_view_state·_screen …
+  address/                                    # edit_property_address_vm·_view_state·_screen …
 ```
+
+- 여러 기능이 같이 쓰는 화면 조각(필터·검색)은 별도 기능 폴더로 두고, 상태를 쓰는 기능 VM이 들고 있으면 `viewmodel/` 없이 `presentation/`만 둡니다 (`property_filter/`, `property_search/`)
 - 화면은 `<화면>_screen.dart`(틀)와 `<화면>_content.dart`(내부 영역)로 나눕니다
   - screen에는 아래만 둡니다
     - 오버레이 UI (검색 오버레이, 떠 있는 버튼, dim 로딩, 팝업)

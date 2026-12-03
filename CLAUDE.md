@@ -83,9 +83,10 @@ lib/
     mapper/              # Drift Row / DTO / DioException <-> 도메인 모델
     repository/          # Repository 구현체
   features/
-    apply_property/ edit_property/ find_property/ home/ map/ property_detail/ property_list/
-      <기능>_vm.dart     # Notifier + Action
-      presentation/      # ViewState, screens/ (domain 인터페이스만 참조)
+    apply_property/ edit_property/ find_property/ home/ map/ property_detail/ property_list/ property_filter/ property_search/ property_write/ splash/
+      viewmodel/         # <기능>_vm.dart (Notifier + Action)
+      presentation/      # view_state/, screens/ (domain 인터페이스만 참조)
+      <단계>/            # 여러 화면으로 이어지는 흐름은 단계별로 같은 구성 (.claude/rules/ui-patterns.md 1장)
   components/            # 디자인 토큰(color/font/image), MainShell, 반응형 유틸
     widgets/             # 공통 재사용 위젯
   shared/
