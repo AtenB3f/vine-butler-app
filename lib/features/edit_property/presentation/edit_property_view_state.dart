@@ -141,7 +141,7 @@ class EditPropertyViewState {
 
   bool get isOwnerValid => ownerName.trim().isNotEmpty && _phonePattern.hasMatch(ownerPhone);
 
-  bool get hasPhoneError => ownerPhone.isNotEmpty && ownerPhone != '010' && !_phonePattern.hasMatch(ownerPhone);
+  bool get isPhoneError => ownerPhone.isNotEmpty && ownerPhone != '010' && !_phonePattern.hasMatch(ownerPhone);
 
   EditPropertyViewState copyWith({
     EditPropertyStatus? status,

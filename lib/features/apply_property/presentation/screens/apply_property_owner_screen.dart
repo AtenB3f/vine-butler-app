@@ -88,12 +88,12 @@ class _ApplyPropertyOwnerScreenState extends ConsumerState<ApplyPropertyOwnerScr
           ),
           controller: _nameController,
           onChange: (name) => viewModel.action(ApplyPropertyOwnerAction.changeName(name)),
-          onFocus: (hasFocus) => _focus(_nameKey, hasFocus),
+          onFocus: (isFocus) => _focus(_nameKey, isFocus),
         ),
         AppTextField(
           key: _phoneKey,
           viewState: AppTextFieldViewState(
-            status: state.hasPhoneError ? AppTextFieldStatus.error : AppTextFieldStatus.normal,
+            status: state.isPhoneError ? AppTextFieldStatus.error : AppTextFieldStatus.normal,
             title: '전화번호',
             placeholder: '숫자만 입력해주세요.',
             keyboardType: AppTextFieldKeyboardType.number,
@@ -101,7 +101,7 @@ class _ApplyPropertyOwnerScreenState extends ConsumerState<ApplyPropertyOwnerScr
           ),
           controller: _phoneController,
           onChange: (phone) => viewModel.action(ApplyPropertyOwnerAction.changePhone(phone)),
-          onFocus: (hasFocus) => _focus(_phoneKey, hasFocus),
+          onFocus: (isFocus) => _focus(_phoneKey, isFocus),
         ),
       ],
     );
@@ -123,8 +123,8 @@ class _ApplyPropertyOwnerScreenState extends ConsumerState<ApplyPropertyOwnerScr
     );
   }
 
-  void _focus(GlobalKey key, bool hasFocus) {
-    if (hasFocus) {
+  void _focus(GlobalKey key, bool isFocus) {
+    if (isFocus) {
       setState(() => _focusedKey = key);
     } else if (_focusedKey == key) {
       setState(() => _focusedKey = null);

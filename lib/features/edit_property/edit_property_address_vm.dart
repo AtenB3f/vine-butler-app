@@ -114,7 +114,7 @@ class EditPropertyAddressVM extends Notifier<EditPropertyAddressViewState> {
         _debounce = Timer(_debounceDuration, () => _fetch(query, requestId));
 
       case _LoadMore():
-        if (state.isSearching || state.isLoading || !state.hasMore) { return; }
+        if (state.isSearching || state.isLoading || !state.isMore) { return; }
 
         state = state.copyWith(isLoading: true);
         _fetchNextPage(state.query, state.page + 1, _requestId);

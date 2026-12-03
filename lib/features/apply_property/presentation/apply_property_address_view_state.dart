@@ -34,11 +34,11 @@ class ApplyPropertyAddressViewState {
 
   bool get isMapVisible => selected != null;
 
-  bool get hasMore => results.length < totalCount;
+  bool get isMore => results.length < totalCount;
 
-  bool get canProceed => located != null;
+  bool get isLocate => located != null;
 
-  bool get hasDetailAddress => detailAddress.trim().isNotEmpty;
+  bool get isDetailAddr => detailAddress.trim().isNotEmpty;
 
   ApplyPropertyAddressViewState copyWith({
     String? query,

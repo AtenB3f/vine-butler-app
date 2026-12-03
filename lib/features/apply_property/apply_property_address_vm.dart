@@ -110,7 +110,7 @@ class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
         _locate(address, requestId);
 
       case _Next():
-        if (!state.canProceed) { return; }
+        if (!state.isLocate) { return; }
 
         _navigate(const ApplyPropertyOwnerRoute().location);
 
@@ -122,7 +122,7 @@ class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
         state = state.copyWith(errorMessage: () => null);
 
       case _LoadMore():
-        if (state.isSearching || state.isLoading || !state.hasMore) { return; }
+        if (state.isSearching || state.isLoading || !state.isMore) { return; }
 
         state = state.copyWith(isLoading: true);
         _fetchNextPage(state.query, state.page + 1, _requestId);

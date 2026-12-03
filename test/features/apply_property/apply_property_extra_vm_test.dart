@@ -127,7 +127,7 @@ void main() {
   });
 
   test('저장에 실패하면 오류 메시지를 보내고 입력값을 유지한다', () async {
-    repository.shouldFailSave = true;
+    repository.isFailSave = true;
     await fillRequired();
 
     await save();

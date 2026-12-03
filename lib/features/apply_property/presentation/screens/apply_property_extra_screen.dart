@@ -142,7 +142,7 @@ class _ApplyPropertyExtraScreenState extends ConsumerState<ApplyPropertyExtraScr
           ),
           controller: _memoController,
           onChange: (memo) => viewModel.action(ApplyPropertyExtraAction.changeMemo(memo)),
-          onFocus: (hasFocus) => setState(() => _focusedKey = hasFocus ? _memoKey : null),
+          onFocus: (isFocus) => setState(() => _focusedKey = isFocus ? _memoKey : null),
         ),
       ],
     );

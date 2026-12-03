@@ -48,7 +48,7 @@ class PropertyDetailBody extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 8,
               children: [
-                if (context.isMobile || data.hasImages)
+                if (context.isMobile || data.isImages)
                   PropertyDetailMedia(
                     data: data,
                     isMapVisible: isMapVisible,

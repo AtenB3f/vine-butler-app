@@ -262,8 +262,8 @@ class _HomeBannerState extends ConsumerState<_HomeBanner> {
       viewState: AppBndSearchViewState(status: widget.status, placeholder: '매물 찾기'),
       controller: _controller,
       onChange: (query) => vm.action(PropertyListAction.search(query)),
-      onFocus: (hasFocus) {
-        if (hasFocus) { vm.action(const PropertyListAction.togglePanel(true)); }
+      onFocus: (isFocus) {
+        if (isFocus) { vm.action(const PropertyListAction.togglePanel(true)); }
       },
       onSearchTap: () => vm.action(PropertyListAction.togglePanel(!widget.isOpen)),
     );

@@ -8,7 +8,7 @@ import 'package:vine_butler/shared/extensions/extensions.dart';
 
 class EditPropertyDeal extends ConsumerStatefulWidget {
   final String id;
-  final void Function(GlobalKey key, bool hasFocus) onFocus;
+  final void Function(GlobalKey key, bool isFocus) onFocus;
 
   const EditPropertyDeal({super.key, required this.id, required this.onFocus});
 
@@ -43,10 +43,10 @@ class _EditPropertyDealState extends ConsumerState<EditPropertyDeal> {
     super.dispose();
   }
 
-  void _onFocus(EditPropertyPriceField field, bool hasFocus) {
-    widget.onFocus(_fieldKeys[field]!, hasFocus);
+  void _onFocus(EditPropertyPriceField field, bool isFocus) {
+    widget.onFocus(_fieldKeys[field]!, isFocus);
 
-    if (hasFocus) { return _viewModel.action(EditPropertyAction.edit(field)); }
+    if (isFocus) { return _viewModel.action(EditPropertyAction.edit(field)); }
     if (_focusNodes.values.any((node) => node.hasFocus)) { return; }
 
     _viewModel.action(const EditPropertyAction.edit(null));

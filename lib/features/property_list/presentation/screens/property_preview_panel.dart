@@ -23,7 +23,7 @@ class PropertyPreviewPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!viewState.hasImages) { return _mapWithCard(); }
+    if (!viewState.isImages) { return _mapWithCard(); }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

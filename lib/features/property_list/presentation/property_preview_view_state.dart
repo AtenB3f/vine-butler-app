@@ -19,7 +19,7 @@ class PropertyPreviewViewState {
     required this.card,
   });
 
-  bool get hasImages => imagePaths.isNotEmpty;
+  bool get isImages => imagePaths.isNotEmpty;
 
   factory PropertyPreviewViewState.fromDomain(Property property, {required String Function(String fileName) imagePath}) {
     return PropertyPreviewViewState(

@@ -202,8 +202,8 @@ class _MapBannerState extends ConsumerState<_MapBanner> {
       viewState: AppBndSearchViewState(status: widget.status, placeholder: '매물 찾기'),
       controller: _controller,
       onChange: (query) => viewModel.action(MapAction.search(query)),
-      onFocus: (hasFocus) {
-        if (hasFocus) { viewModel.action(const MapAction.togglePanel(true)); }
+      onFocus: (isFocus) {
+        if (isFocus) { viewModel.action(const MapAction.togglePanel(true)); }
       },
       onSearchTap: () => viewModel.action(MapAction.togglePanel(!widget.isOpen)),
     );

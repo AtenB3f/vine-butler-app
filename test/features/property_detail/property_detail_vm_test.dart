@@ -91,7 +91,7 @@ void main() {
     expect(state().status, PropertyDetailStatus.loaded);
     expect(data.unitAddress, '역삼동 1-1 202호');
     expect(data.address, '서울특별시 강남구');
-    expect(data.hasImages, isFalse);
+    expect(data.isImages, isFalse);
     expect(data.transactionType, PropertyTransactionType.rent);
     expect(data.amount, 10000000);
     expect(data.monthlyAmount, 500000);
@@ -184,7 +184,7 @@ void main() {
     test('삭제에 실패하면 삭제 실패 이벤트를 보낸다', () async {
       repository
         ..property = _property()
-        ..shouldFailDelete = true;
+        ..isFailDelete = true;
       await load();
 
       delete();

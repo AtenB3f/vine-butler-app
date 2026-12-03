@@ -114,7 +114,7 @@ class PropertyDetailScreen extends ConsumerWidget {
   List<({_DetailMenu menu, String text, Widget Function(Color color) image})> _visibleMenuItems(PropertyDetailViewState state) {
     return [
       for (final item in _menuItems)
-        // if (item.menu != _DetailMenu.aiWrite || state.canWrite) item,
+        // if (item.menu != _DetailMenu.aiWrite || state.isWritable) item,
         item,
     ];
   }

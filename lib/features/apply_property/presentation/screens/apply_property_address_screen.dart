@@ -70,7 +70,7 @@ class ApplyPropertyAddressScreen extends ConsumerWidget {
               onTap: () => viewModel.action(const ApplyPropertyAddressAction.reset()),
             ),
           FillButton(
-            type: state.canProceed ? FillButtonType.medium : FillButtonType.gray,
+            type: state.isLocate ? FillButtonType.medium : FillButtonType.gray,
             size: BoxButtonSize.large,
             text: '다음',
             onTap: () => viewModel.action(const ApplyPropertyAddressAction.next()),

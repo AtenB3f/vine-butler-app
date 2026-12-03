@@ -11,15 +11,15 @@ class FakePropertyRepository implements PropertyRepository {
   final List<String> deletedIds = [];
   final List<PropertySearchCondition> requests = [];
   StreamController<List<Property>> controller = StreamController<List<Property>>();
-  bool shouldFailSave = false;
-  bool shouldFailDelete = false;
+  bool isFailSave = false;
+  bool isFailDelete = false;
 
   @override
   Future<Property?> getById(String id) async => property?.id == id ? property : null;
 
   @override
   Future<void> save(Property property) async {
-    if (shouldFailSave) { throw Exception('save failed'); }
+    if (isFailSave) { throw Exception('save failed'); }
 
     saved.add(property);
     this.property = property;
@@ -37,7 +37,7 @@ class FakePropertyRepository implements PropertyRepository {
 
   @override
   Future<void> delete(String id) async {
-    if (shouldFailDelete) { throw Exception('delete failed'); }
+    if (isFailDelete) { throw Exception('delete failed'); }
 
     deletedIds.add(id);
   }
