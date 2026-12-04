@@ -11,7 +11,7 @@
 - **앱 이름**: 넝쿨집사 (번들 ID / 패키지명 `com.atenb.vinebutler`)
 - **타겟 플랫폼**: iOS(iPhone 전용) / macOS / Windows / Android
 - **최소 지원 버전**: iOS 15.0 / macOS 12.0 / Windows 10 / Android 7.0 (API 24, Flutter 기본값)
-- **현재 버전**: 1.2.5+10 (스토어 업로드마다 빌드번호 증가)
+- **현재 버전**: 1.3.0+11 (스토어 업로드마다 빌드번호 증가)
 - **현재 상태**: iOS 1.1.0 App Store 출시 / Android 1.1.0 비공개 테스트 중 / Windows·macOS 1.2.0 배포 준비
 
 ## 기술 스택
