@@ -64,14 +64,14 @@ void main() {
     expect(item.id, 'a');
     expect(item.amount, 10000000);
     expect(item.monthlyAmount, 500000);
-    expect(item.address, '서울특별시 강남구 역삼동 1-1 202호');
+    expect(item.address, '역삼동 1-1 202호');
     expect(item.tag, ['방 2개']);
   });
 
   test('상세 주소와 방 개수가 없으면 지번 주소만 쓰고 태그가 없다', () async {
     await emit([_property()]);
 
-    expect(state().items.single.address, '서울특별시 강남구 역삼동 1-1');
+    expect(state().items.single.address, '역삼동 1-1');
     expect(state().items.single.tag, isEmpty);
   });
 
