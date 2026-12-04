@@ -96,6 +96,7 @@ void main() {
     expect(data.amount, 10000000);
     expect(data.monthlyAmount, 500000);
     expect(data.maintenanceCost, 120000);
+    expect(data.ownerName, '홍길동');
     expect(data.ownerPhone, '010-1234-5678');
     expect(data.isAvailableParking, isTrue);
     expect(data.isAvailableSuretyInsurance, isFalse);

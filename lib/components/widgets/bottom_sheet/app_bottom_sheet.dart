@@ -17,7 +17,7 @@ class AppBottomSheet extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.4),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        padding: EdgeInsets.fromLTRB(16, 10, 16, MediaQuery.viewPaddingOf(context).bottom),
         decoration: const BoxDecoration(
           color: StateColor.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(8)),

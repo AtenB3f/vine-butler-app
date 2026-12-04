@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vine_butler/core/di/providers.dart';
 import 'package:vine_butler/core/network/api_env.dart';
 import 'package:vine_butler/domain/repository/image_storage.dart';
@@ -15,6 +16,7 @@ sealed class PropertyDetailAction {
   const factory PropertyDetailAction.fetch() = _Fetch;
   const factory PropertyDetailAction.map() = _Map;
   const factory PropertyDetailAction.delete() = _Delete;
+  const factory PropertyDetailAction.call(PropertyDetailCall target) = _Call;
 }
 
 class _Fetch extends PropertyDetailAction {
@@ -27,6 +29,12 @@ class _Map extends PropertyDetailAction {
 
 class _Delete extends PropertyDetailAction {
   const _Delete();
+}
+
+class _Call extends PropertyDetailAction {
+  final PropertyDetailCall target;
+
+  const _Call(this.target);
 }
 
 class PropertyDetailVM extends Notifier<PropertyDetailViewState> {
@@ -55,6 +63,9 @@ class PropertyDetailVM extends Notifier<PropertyDetailViewState> {
 
       case _Delete():
         _delete();
+
+      case _Call(:final target):
+        launchUrl(target.telUri);
     }
   }
 
