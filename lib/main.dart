@@ -39,11 +39,16 @@ Future<void> main(List<String> args) async {
   final supportDirectory = await getApplicationSupportDirectory();
   final imageDirectory = Directory('${supportDirectory.path}${Platform.pathSeparator}property_images');
 
-  final baseContainer = ProviderContainer(overrides: [imageDirectoryProvider.overrideWithValue(imageDirectory)]);
-  final windowSideWidth = await baseContainer.read(appSettingsRepositoryProvider).windowSideWidth();
+  final settingsContainer = ProviderContainer();
+  final windowSideWidth = await settingsContainer.read(appSettingsRepositoryProvider).windowSideWidth();
+
+  settingsContainer.dispose();
+
   final container = ProviderContainer(
-    parent: baseContainer,
-    overrides: [initialAppStateProvider.overrideWithValue(AppState(windowSideWidth: windowSideWidth ?? AppState.minWindowSideWidth))],
+    overrides: [
+      imageDirectoryProvider.overrideWithValue(imageDirectory),
+      initialAppStateProvider.overrideWithValue(AppState(windowSideWidth: windowSideWidth ?? AppState.minWindowSideWidth)),
+    ],
   );
 
   if (Platform.isIOS || Platform.isAndroid) { LaunchScreen.hold(); }
