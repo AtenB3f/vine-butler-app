@@ -28,7 +28,7 @@ class PropertyListItemViewState {
       id: property.id,
       amount: property.deal.price,
       monthlyAmount: property.deal.monthlyRent,
-      address: fullLotAddress(property.address),
+      address: lotUnitAddress(property.address),
       transactionType: property.deal.transactionType,
       propertyType: property.propertyType,
       tag: [
