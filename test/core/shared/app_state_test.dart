@@ -139,7 +139,7 @@ void main() {
     final settings = _FakeAppSettingsRepository(400);
     final app = await pumpApp(tester, settings);
 
-    await settle(tester, () async => app.container.read(propertyListVMProvider.notifier).action(const PropertyListAction.selectItem('a')));
+    await settle(tester, () async => app.container.read(propertyListVMProvider.notifier).action(const PropertyListAction.item('a')));
     expect(sideWidth(tester), 400);
 
     await tester.drag(handle, const Offset(-120, 0));
@@ -169,7 +169,7 @@ void main() {
     final settings = _FakeAppSettingsRepository(null);
     final app = await pumpApp(tester, settings);
 
-    await settle(tester, () async => app.container.read(propertyListVMProvider.notifier).action(const PropertyListAction.selectItem('a')));
+    await settle(tester, () async => app.container.read(propertyListVMProvider.notifier).action(const PropertyListAction.item('a')));
     expect(sideWidth(tester), 360);
     expect(settings.saved, isEmpty);
 

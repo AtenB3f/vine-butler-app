@@ -76,10 +76,10 @@ sealed class PropertyListAction {
   const factory PropertyListAction.navigate([String? path]) = _Navigate;
   const factory PropertyListAction.search(String query) = _Search;
   const factory PropertyListAction.select(String id) = _Select;
-  const factory PropertyListAction.togglePanel(bool isPresented) = _TogglePanel;
+  const factory PropertyListAction.panel(bool isPresented) = _Panel;
   const factory PropertyListAction.filter(PropertyFilterData data) = _Filter;
-  const factory PropertyListAction.selectItem(String id) = _SelectItem;
-  const factory PropertyListAction.changeMedia(PropertyPreviewMedia media) = _ChangeMedia;
+  const factory PropertyListAction.item(String id) = _Item;
+  const factory PropertyListAction.media(PropertyPreviewMedia media) = _Media;
 }
 
 class _Navigate extends PropertyListAction {
@@ -100,10 +100,10 @@ class _Select extends PropertyListAction {
   const _Select(this.id);
 }
 
-class _TogglePanel extends PropertyListAction {
+class _Panel extends PropertyListAction {
   final bool isPresented;
 
-  const _TogglePanel(this.isPresented);
+  const _Panel(this.isPresented);
 }
 
 class _Filter extends PropertyListAction {
@@ -113,17 +113,17 @@ class _Filter extends PropertyListAction {
 }
 
 // Desktop Only
-class _SelectItem extends PropertyListAction {
+class _Item extends PropertyListAction {
   final String id;
 
-  const _SelectItem(this.id);
+  const _Item(this.id);
 }
 
 // Desktop Only
-class _ChangeMedia extends PropertyListAction {
+class _Media extends PropertyListAction {
   final PropertyPreviewMedia media;
 
-  const _ChangeMedia(this.media);
+  const _Media(this.media);
 }
 
 class PropertyListVM extends Notifier<PropertyListViewState> {
@@ -168,17 +168,17 @@ class PropertyListVM extends Notifier<PropertyListViewState> {
         state = state.copyWith(status: PropertySearchStatus.select);
         _navigate(PropertyDetailRoute(id: id).location);
 
-      case _TogglePanel(:final isPresented):
+      case _Panel(:final isPresented):
         state = state.copyWith(status: isPresented ? PropertySearchStatus.open : PropertySearchStatus.close);
 
       case _Filter(:final data):
         state = state.copyWith(filter: data);
         _filtering(state);
 
-      case _SelectItem(:final id):
+      case _Item(:final id):
         _selectItem(id);
 
-      case _ChangeMedia(:final media):
+      case _Media(:final media):
         state = state.copyWith(media: media);
     }
   }

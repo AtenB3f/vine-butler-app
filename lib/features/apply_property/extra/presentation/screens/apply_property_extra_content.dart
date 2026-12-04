@@ -47,7 +47,7 @@ class ApplyPropertyExtraContent extends ConsumerWidget {
                 placeholder: '추가 정보를 입력하세요.',
               ),
               controller: memoController,
-              onChange: (memo) => viewModel.action(ApplyPropertyExtraAction.changeMemo(memo)),
+              onChange: (memo) => viewModel.action(ApplyPropertyExtraAction.memo(memo)),
               onFocus: onMemoFocus,
             ),
           ],

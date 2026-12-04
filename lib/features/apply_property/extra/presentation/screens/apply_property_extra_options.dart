@@ -21,7 +21,7 @@ class ApplyPropertyExtraOptions extends ConsumerWidget {
             trueText: '가입 가능',
             falseText: '가입 불가능',
             value: state.isAvailableSuretyInsurance,
-            onSelect: (value) => viewModel.action(ApplyPropertyExtraAction.selectSuretyInsurance(value)),
+            onSelect: (value) => viewModel.action(ApplyPropertyExtraAction.suretyInsurance(value)),
           ),
         ),
         _group(
@@ -30,7 +30,7 @@ class ApplyPropertyExtraOptions extends ConsumerWidget {
             trueText: '융자 있음',
             falseText: '융자 없음',
             value: state.hasLoan,
-            onSelect: (value) => viewModel.action(ApplyPropertyExtraAction.selectLoan(value)),
+            onSelect: (value) => viewModel.action(ApplyPropertyExtraAction.loan(value)),
           ),
         ),
         _group(
@@ -39,7 +39,7 @@ class ApplyPropertyExtraOptions extends ConsumerWidget {
             trueText: '주차 가능',
             falseText: '주차 불가능',
             value: state.isAvailableParking,
-            onSelect: (value) => viewModel.action(ApplyPropertyExtraAction.selectParking(value)),
+            onSelect: (value) => viewModel.action(ApplyPropertyExtraAction.parking(value)),
           ),
         ),
       ],

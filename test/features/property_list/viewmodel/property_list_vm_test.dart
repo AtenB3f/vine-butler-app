@@ -137,7 +137,7 @@ void main() {
 
   test('필터를 바꿔도 검색어와 패널 상태를 유지하고 새 조건으로 다시 요청한다', () {
     action(const PropertyListAction.search('테헤란'));
-    action(const PropertyListAction.togglePanel(true));
+    action(const PropertyListAction.panel(true));
 
     action(
       const PropertyListAction.filter(

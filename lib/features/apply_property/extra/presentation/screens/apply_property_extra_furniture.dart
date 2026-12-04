@@ -26,7 +26,7 @@ class ApplyPropertyExtraFurniture extends ConsumerWidget {
                 _chip(
                   text: option,
                   isSelected: furnitureOptions.contains(option),
-                  onTap: () => viewModel.action(ApplyPropertyExtraAction.toggleFurniture(option)),
+                  onTap: () => viewModel.action(ApplyPropertyExtraAction.furniture(option)),
                 ),
             ],
           ),

@@ -37,8 +37,8 @@ void main() {
     address.action(ApplyPropertyAddressAction.select(AddressResultViewState.fromDomain(bundangCandidate)));
     await Future<void>.delayed(Duration.zero);
     address.action(const ApplyPropertyAddressAction.inputDetail(' 202호 '));
-    owner.action(const ApplyPropertyOwnerAction.changeName('홍길동'));
-    owner.action(const ApplyPropertyOwnerAction.changePhone('010-1234-5678'));
+    owner.action(const ApplyPropertyOwnerAction.name('홍길동'));
+    owner.action(const ApplyPropertyOwnerAction.phone('010-1234-5678'));
   }
 
   Future<void> save() async {
@@ -65,10 +65,10 @@ void main() {
 
   test('등록 단계 입력값을 모아 저장한다', () async {
     await fillRequired();
-    extra(const ApplyPropertyExtraAction.selectLoan(true));
-    extra(const ApplyPropertyExtraAction.selectRoomCount(2));
-    extra(const ApplyPropertyExtraAction.toggleFurniture('냉장고'));
-    extra(const ApplyPropertyExtraAction.changeMemo(' 메모 '));
+    extra(const ApplyPropertyExtraAction.loan(true));
+    extra(const ApplyPropertyExtraAction.roomCount(2));
+    extra(const ApplyPropertyExtraAction.furniture('냉장고'));
+    extra(const ApplyPropertyExtraAction.memo(' 메모 '));
 
     await save();
 
@@ -115,7 +115,7 @@ void main() {
 
   test('저장하면 등록 이벤트를 보내고 목록으로 이동하며 등록 단계를 초기화한다', () async {
     await fillRequired();
-    extra(const ApplyPropertyExtraAction.changeMemo('메모'));
+    extra(const ApplyPropertyExtraAction.memo('메모'));
 
     await save();
 

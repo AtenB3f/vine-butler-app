@@ -30,7 +30,7 @@ void main() {
   test('다음을 누르면 고른 조건으로 매물 탭 필터를 적용하고 검색어를 비우며 패널을 닫는다', () {
     container.read(propertyListVMProvider.notifier)
       ..action(const PropertyListAction.search('테헤란'))
-      ..action(const PropertyListAction.togglePanel(true));
+      ..action(const PropertyListAction.panel(true));
     action(const FindPropertyAction.transactionType(PropertyTransactionType.rent));
     action(const FindPropertyAction.propertyType(PropertyTypeFilterOption.villa));
     action(const FindPropertyAction.price(FindPropertyPriceField.price, 100000000));
