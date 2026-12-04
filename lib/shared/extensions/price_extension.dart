@@ -13,8 +13,8 @@ extension PriceExtension on num {
     final parts = <String>[];
 
     if (eok > 0) { parts.add('${_withComma(eok)}억'); }
-    if (man > 0) { parts.add('${_withComma(man)}만'); }
-    if (won > 0) { parts.add('${_withComma(won)}원'); }
+    if (man > 0) { parts.add('${_abbreviated(man)}만'); }
+    if (won > 0) { parts.add('${_abbreviated(won)}원'); }
 
     final joined = parts.join(' ');
 
@@ -23,6 +23,8 @@ extension PriceExtension on num {
 
   /// 숫자형 금액 표기 (`1,230,000`)
   String get formattedNumber => _withComma(toInt());
+
+  static String _abbreviated(int value) => value % 1000 == 0 ? '${value ~/ 1000}천' : _withComma(value);
 
   static String _withComma(int value) {
     final thousands = RegExp(r'\B(?=(\d{3})+(?!\d))');
