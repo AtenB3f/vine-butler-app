@@ -16,7 +16,7 @@
   - `sessions/<yyyyMMdd-HHmm>_<skill>_<주제>.md`: 세션 하나당 기록 1개 (skill 없이 진행했으면 `none`, 주제는 영문 kebab-case)
   - `patterns.md`: 문서에 없는 작업 방식과 반복 횟수 표
   - `hook-events.tsv`: `pre_bash.sh`·`pre_skill.sh`가 막거나(`deny`) 확인을 요청한(`ask`) 기록. hook이 자동으로 쓰며 직접 고치지 않음
-    - 열: 시각 / 세션 id / 결정 / 규칙 (`git-add-all`, `gh-pr-merge`, `git-merge`, `dart-format`, `analyze-fail`, `pr-record-files`, `mixed-task-skill`)
+    - 열: 시각 / 세션 id / 결정 / 규칙 (`git-add-all`, `gh-pr-merge`, `git-merge`, `dart-format`, `analyze-fail`, `pr-record-files`, `secret-path`, `secret-delete`, `mixed-task-skill`)
     - 세션 id는 대화 기록 파일 이름(`<세션 id>.jsonl`)과 같음
   - `session-skills/<세션 id>`: 세션에서 처음 부른 `task-*` skill. `pre_skill.sh`가 쓰고, 같은 세션에서 다른 `task-*`를 부르면 새 세션으로 분리하라고 확인을 요청함 (사용자가 `/task-*`로 직접 부른 경우는 hook에 잡히지 않음)
 

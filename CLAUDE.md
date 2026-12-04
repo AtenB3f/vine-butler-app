@@ -197,6 +197,11 @@ Dart 코드를 작성·수정하기 전에 아래 문서를 확인할 것 (해�
 - 요청하지 않은 기능 추가 / 리팩터링 금지
 - AI가 주석을 새로 쓰는 것 금지, 사용자가 쓴 기존 주석은 그대로 둠 (`.claude/rules/dart-style.md`의 "주석" 참고)
 - `// TODO`, `// FIXME` 남기고 작업 마무리 금지
+- 민감 파일·폴더 읽기·수정 금지: `env.json`, 서명 키(`key.properties`·`*.jks`·`*.keystore`), `~/.ssh`, `~/Documents`, `~/Downloads`, 키체인(`~/Library/Keychains`, `/Library/Keychains`, 비밀번호·인증서를 꺼내거나 바꾸는 `security` 명령)
+  - `.claude/settings.json`의 `permissions.deny`(Read·Edit 도구)와 `pre_bash.sh`(Bash 명령에 경로가 들어가면 차단)로 막음
+  - 앱 실행·빌드의 `--dart-define-from-file=env.json`과 `tool/build.dart`는 허용 (내용을 보지 않음)
+  - 내용이 필요하면 사용자에게 대화창에 붙여 넣어 달라고 요청하고, worktree에 `env.json`을 복사하는 일도 사용자가 함
+- 민감 파일을 통째로 지우는 명령 금지: `git clean -x`/`-X`, `key`·`android` 폴더 삭제·이동, 홈 폴더 삭제, `.properties`·`.json`을 지우는 `find -delete` (`pre_bash.sh`가 차단, 업로드 키스토어는 git에 없어 복구 불가)
 
 ### 응답 스타일
 - 한국어로 응답
