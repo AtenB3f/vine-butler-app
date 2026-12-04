@@ -128,6 +128,9 @@ dart run tool/build.dart apk   # Android 직접 설치용 .apk (key.properties �
 dart run tool/build.dart windows   # Windows Setup.exe·업데이트 파일 (Windows에서만, Rust·.NET SDK·vpk 필요)
 dart run tool/build.dart windows --upload   # 위 빌드 + S3에서 이전 버전 받기·업로드 (환경 변수 VPK_BUCKET·VPK_KEY_ID·VPK_SECRET 필요)
 
+# worktree에서 빌드한 Xcode DerivedData 정리 (목록만 출력, --delete로 삭제, 절차는 task-release 5-6)
+dart run tool/clean_worktree_build.dart [worktree 이름...] [--delete]
+
 # Windows 릴리스 (GitHub Actions에서 빌드·S3 업로드, Setup.exe는 Actions 산출물로 1일 보관, 키는 저장소 Secrets)
 git tag windows/v1.2.5 && git push origin windows/v1.2.5
 
