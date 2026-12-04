@@ -46,7 +46,7 @@ class ApplyPropertyExtraMoveInDate extends ConsumerWidget {
                   status: state.isFlexibleMoveInDate ? AppToggleCheckStatus.on : AppToggleCheckStatus.off,
                   text: '협의 가능',
                 ),
-                onTap: () => viewModel.action(const ApplyPropertyExtraAction.toggleFlexibleMoveInDate()),
+                onTap: () => viewModel.action(const ApplyPropertyExtraAction.flexibleMoveInDate()),
               ),
             ],
           ),
@@ -65,6 +65,6 @@ class ApplyPropertyExtraMoveInDate extends ConsumerWidget {
       lastDate: DateTime(today.year + 5, today.month, today.day),
     );
 
-    if (date != null) { viewModel.action(ApplyPropertyExtraAction.changeMoveInDate(date)); }
+    if (date != null) { viewModel.action(ApplyPropertyExtraAction.moveInDate(date)); }
   }
 }

@@ -33,7 +33,7 @@ class MapScreen extends ConsumerWidget {
         Expanded(
           child: PropertySearchOverlay(
             isVisible: state.status == PropertySearchStatus.open,
-            onDismiss: () => viewModel.action(const MapAction.togglePanel(false)),
+            onDismiss: () => viewModel.action(const MapAction.panel(false)),
             searchResults: [
               for (final item in state.searchResults)
                 PropertySearchResultItem(
@@ -45,7 +45,7 @@ class MapScreen extends ConsumerWidget {
             filterPanel: PropertyFilterPanel(
               data: state.filter,
               onFilter: (data) => viewModel.action(MapAction.filter(data)),
-              onCollapse: () => viewModel.action(const MapAction.togglePanel(false)),
+              onCollapse: () => viewModel.action(const MapAction.panel(false)),
             ),
             child: const MapContent(),
           ),
@@ -132,9 +132,9 @@ class _MapBannerState extends ConsumerState<_MapBanner> {
       controller: _controller,
       onChange: (query) => viewModel.action(MapAction.search(query)),
       onFocus: (isFocus) {
-        if (isFocus) { viewModel.action(const MapAction.togglePanel(true)); }
+        if (isFocus) { viewModel.action(const MapAction.panel(true)); }
       },
-      onSearchTap: () => viewModel.action(MapAction.togglePanel(!widget.isOpen)),
+      onSearchTap: () => viewModel.action(MapAction.panel(!widget.isOpen)),
     );
   }
 }

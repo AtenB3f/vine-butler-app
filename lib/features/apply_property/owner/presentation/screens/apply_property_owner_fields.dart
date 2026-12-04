@@ -37,7 +37,7 @@ class ApplyPropertyOwnerFields extends ConsumerWidget {
             inputAction: AppTextFieldInputAction.next,
           ),
           controller: nameController,
-          onChange: (name) => viewModel.action(ApplyPropertyOwnerAction.changeName(name)),
+          onChange: (name) => viewModel.action(ApplyPropertyOwnerAction.name(name)),
           onFocus: (isFocus) => onFocus(nameKey, isFocus),
         ),
         AppTextField(
@@ -50,7 +50,7 @@ class ApplyPropertyOwnerFields extends ConsumerWidget {
             errorText: '전화번호 형식이 올바르지 않습니다.',
           ),
           controller: phoneController,
-          onChange: (phone) => viewModel.action(ApplyPropertyOwnerAction.changePhone(phone)),
+          onChange: (phone) => viewModel.action(ApplyPropertyOwnerAction.phone(phone)),
           onFocus: (isFocus) => onFocus(phoneKey, isFocus),
         ),
       ],

@@ -9,8 +9,8 @@ sealed class ApplyPropertyOwnerAction {
   const ApplyPropertyOwnerAction();
 
   const factory ApplyPropertyOwnerAction.navigate([String? path]) = _Navigate;
-  const factory ApplyPropertyOwnerAction.changeName(String name) = _ChangeName;
-  const factory ApplyPropertyOwnerAction.changePhone(String phone) = _ChangePhone;
+  const factory ApplyPropertyOwnerAction.name(String name) = _Name;
+  const factory ApplyPropertyOwnerAction.phone(String phone) = _Phone;
   const factory ApplyPropertyOwnerAction.next() = _Next;
 }
 
@@ -20,16 +20,16 @@ class _Navigate extends ApplyPropertyOwnerAction {
   const _Navigate([this.path]);
 }
 
-class _ChangeName extends ApplyPropertyOwnerAction {
+class _Name extends ApplyPropertyOwnerAction {
   final String name;
 
-  const _ChangeName(this.name);
+  const _Name(this.name);
 }
 
-class _ChangePhone extends ApplyPropertyOwnerAction {
+class _Phone extends ApplyPropertyOwnerAction {
   final String phone;
 
-  const _ChangePhone(this.phone);
+  const _Phone(this.phone);
 }
 
 class _Next extends ApplyPropertyOwnerAction {
@@ -45,10 +45,10 @@ class ApplyPropertyOwnerVM extends Notifier<ApplyPropertyOwnerViewState> {
       case _Navigate(:final path):
         _navigate(path);
 
-      case _ChangeName(:final name):
+      case _Name(:final name):
         state = state.copyWith(name: name);
 
-      case _ChangePhone(:final phone):
+      case _Phone(:final phone):
         state = state.copyWith(phone: phone);
 
       case _Next():

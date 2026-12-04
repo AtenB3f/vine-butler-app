@@ -25,7 +25,7 @@ class ApplyPropertyExtraRoomCount extends ConsumerWidget {
                 _chip(
                   text: '$count개',
                   isSelected: roomCount == count,
-                  onTap: () => viewModel.action(ApplyPropertyExtraAction.selectRoomCount(count)),
+                  onTap: () => viewModel.action(ApplyPropertyExtraAction.roomCount(count)),
                 ),
             ],
           ),

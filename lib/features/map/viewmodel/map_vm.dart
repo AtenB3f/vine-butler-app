@@ -29,7 +29,7 @@ sealed class MapAction {
   const factory MapAction.select(String id) = _Select;
   const factory MapAction.clear() = _Clear;
   const factory MapAction.search(String query) = _Search;
-  const factory MapAction.togglePanel(bool isPresented) = _TogglePanel;
+  const factory MapAction.panel(bool isPresented) = _Panel;
   const factory MapAction.filter(PropertyFilterData data) = _Filter;
   const factory MapAction.locate() = _Locate;
   const factory MapAction.moveCamera(NaverMapCamera camera) = _MoveCamera;
@@ -53,10 +53,10 @@ class _Search extends MapAction {
   const _Search(this.query);
 }
 
-class _TogglePanel extends MapAction {
+class _Panel extends MapAction {
   final bool isPresented;
 
-  const _TogglePanel(this.isPresented);
+  const _Panel(this.isPresented);
 }
 
 class _Filter extends MapAction {
@@ -125,7 +125,7 @@ class MapVM extends Notifier<MapViewState> {
         );
         _filtering(state);
 
-      case _TogglePanel(:final isPresented):
+      case _Panel(:final isPresented):
         state = state.copyWith(status: isPresented ? PropertySearchStatus.open : PropertySearchStatus.close);
 
       case _Filter(:final data):

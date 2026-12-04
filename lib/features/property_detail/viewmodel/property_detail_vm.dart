@@ -13,7 +13,7 @@ sealed class PropertyDetailAction {
   const PropertyDetailAction();
 
   const factory PropertyDetailAction.fetch() = _Fetch;
-  const factory PropertyDetailAction.toggleMap() = _ToggleMap;
+  const factory PropertyDetailAction.map() = _Map;
   const factory PropertyDetailAction.delete() = _Delete;
 }
 
@@ -21,8 +21,8 @@ class _Fetch extends PropertyDetailAction {
   const _Fetch();
 }
 
-class _ToggleMap extends PropertyDetailAction {
-  const _ToggleMap();
+class _Map extends PropertyDetailAction {
+  const _Map();
 }
 
 class _Delete extends PropertyDetailAction {
@@ -50,7 +50,7 @@ class PropertyDetailVM extends Notifier<PropertyDetailViewState> {
       case _Fetch():
         _fetch();
 
-      case _ToggleMap():
+      case _Map():
         state = state.copyWith(isMapVisible: !state.isMapVisible);
 
       case _Delete():

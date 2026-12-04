@@ -17,14 +17,14 @@ sealed class ApplyPropertyExtraAction {
   const ApplyPropertyExtraAction();
 
   const factory ApplyPropertyExtraAction.navigate([String? path]) = _Navigate;
-  const factory ApplyPropertyExtraAction.selectSuretyInsurance(bool isAvailable) = _SelectSuretyInsurance;
-  const factory ApplyPropertyExtraAction.selectLoan(bool hasLoan) = _SelectLoan;
-  const factory ApplyPropertyExtraAction.selectParking(bool isAvailable) = _SelectParking;
-  const factory ApplyPropertyExtraAction.changeMoveInDate(DateTime date) = _ChangeMoveInDate;
-  const factory ApplyPropertyExtraAction.toggleFlexibleMoveInDate() = _ToggleFlexibleMoveInDate;
-  const factory ApplyPropertyExtraAction.selectRoomCount(int count) = _SelectRoomCount;
-  const factory ApplyPropertyExtraAction.toggleFurniture(String option) = _ToggleFurniture;
-  const factory ApplyPropertyExtraAction.changeMemo(String memo) = _ChangeMemo;
+  const factory ApplyPropertyExtraAction.suretyInsurance(bool isAvailable) = _SuretyInsurance;
+  const factory ApplyPropertyExtraAction.loan(bool hasLoan) = _Loan;
+  const factory ApplyPropertyExtraAction.parking(bool isAvailable) = _Parking;
+  const factory ApplyPropertyExtraAction.moveInDate(DateTime date) = _MoveInDate;
+  const factory ApplyPropertyExtraAction.flexibleMoveInDate() = _FlexibleMoveInDate;
+  const factory ApplyPropertyExtraAction.roomCount(int count) = _RoomCount;
+  const factory ApplyPropertyExtraAction.furniture(String option) = _Furniture;
+  const factory ApplyPropertyExtraAction.memo(String memo) = _Memo;
   const factory ApplyPropertyExtraAction.save() = _Save;
   const factory ApplyPropertyExtraAction.clearError() = _ClearError;
 }
@@ -35,50 +35,50 @@ class _Navigate extends ApplyPropertyExtraAction {
   const _Navigate([this.path]);
 }
 
-class _SelectSuretyInsurance extends ApplyPropertyExtraAction {
+class _SuretyInsurance extends ApplyPropertyExtraAction {
   final bool isAvailable;
 
-  const _SelectSuretyInsurance(this.isAvailable);
+  const _SuretyInsurance(this.isAvailable);
 }
 
-class _SelectLoan extends ApplyPropertyExtraAction {
+class _Loan extends ApplyPropertyExtraAction {
   final bool hasLoan;
 
-  const _SelectLoan(this.hasLoan);
+  const _Loan(this.hasLoan);
 }
 
-class _SelectParking extends ApplyPropertyExtraAction {
+class _Parking extends ApplyPropertyExtraAction {
   final bool isAvailable;
 
-  const _SelectParking(this.isAvailable);
+  const _Parking(this.isAvailable);
 }
 
-class _ChangeMoveInDate extends ApplyPropertyExtraAction {
+class _MoveInDate extends ApplyPropertyExtraAction {
   final DateTime date;
 
-  const _ChangeMoveInDate(this.date);
+  const _MoveInDate(this.date);
 }
 
-class _ToggleFlexibleMoveInDate extends ApplyPropertyExtraAction {
-  const _ToggleFlexibleMoveInDate();
+class _FlexibleMoveInDate extends ApplyPropertyExtraAction {
+  const _FlexibleMoveInDate();
 }
 
-class _SelectRoomCount extends ApplyPropertyExtraAction {
+class _RoomCount extends ApplyPropertyExtraAction {
   final int count;
 
-  const _SelectRoomCount(this.count);
+  const _RoomCount(this.count);
 }
 
-class _ToggleFurniture extends ApplyPropertyExtraAction {
+class _Furniture extends ApplyPropertyExtraAction {
   final String option;
 
-  const _ToggleFurniture(this.option);
+  const _Furniture(this.option);
 }
 
-class _ChangeMemo extends ApplyPropertyExtraAction {
+class _Memo extends ApplyPropertyExtraAction {
   final String memo;
 
-  const _ChangeMemo(this.memo);
+  const _Memo(this.memo);
 }
 
 class _Save extends ApplyPropertyExtraAction {
@@ -117,37 +117,37 @@ class ApplyPropertyExtraVM extends Notifier<ApplyPropertyExtraViewState> {
       case _Navigate(:final path):
         _navigate(path);
 
-      case _SelectSuretyInsurance(:final isAvailable):
+      case _SuretyInsurance(:final isAvailable):
         state = state.copyWith(
           isAvailableSuretyInsurance: () => state.isAvailableSuretyInsurance == isAvailable ? null : isAvailable,
         );
 
-      case _SelectLoan(:final hasLoan):
+      case _Loan(:final hasLoan):
         state = state.copyWith(hasLoan: () => state.hasLoan == hasLoan ? null : hasLoan);
 
-      case _SelectParking(:final isAvailable):
+      case _Parking(:final isAvailable):
         state = state.copyWith(isAvailableParking: () => state.isAvailableParking == isAvailable ? null : isAvailable);
 
-      case _ChangeMoveInDate(:final date):
+      case _MoveInDate(:final date):
         final now = DateTime.now();
         final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
 
         state = state.copyWith(moveInDate: () => isToday ? null : date);
 
-      case _ToggleFlexibleMoveInDate():
+      case _FlexibleMoveInDate():
         state = state.copyWith(isFlexibleMoveInDate: !state.isFlexibleMoveInDate);
 
-      case _SelectRoomCount(:final count):
+      case _RoomCount(:final count):
         state = state.copyWith(roomCount: () => state.roomCount == count ? null : count);
 
-      case _ToggleFurniture(:final option):
+      case _Furniture(:final option):
         final options = {...state.furnitureOptions};
 
         if (!options.remove(option)) { options.add(option); }
 
         state = state.copyWith(furnitureOptions: options);
 
-      case _ChangeMemo(:final memo):
+      case _Memo(:final memo):
         state = state.copyWith(memo: memo);
 
       case _Save():

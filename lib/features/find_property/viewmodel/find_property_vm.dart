@@ -120,7 +120,7 @@ class FindPropertyVM extends Notifier<FindPropertyViewState> {
 
         ref.read(propertyListVMProvider.notifier)
           ..action(const PropertyListAction.search(''))
-          ..action(const PropertyListAction.togglePanel(false))
+          ..action(const PropertyListAction.panel(false))
           ..action(PropertyListAction.filter(filter));
         state = FindPropertyViewState.initial();
         _navigate(const PropertyListRoute().location);

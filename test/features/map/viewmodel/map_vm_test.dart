@@ -292,7 +292,7 @@ void main() {
 
   test('검색 결과를 고르면 그 매물을 선택하고 패널을 닫는다', () async {
     action(const MapAction.search('역삼'));
-    action(const MapAction.togglePanel(true));
+    action(const MapAction.panel(true));
     await emit([_property('rent', _rent), _property('buy', _buy)]);
 
     action(const MapAction.select('buy'));

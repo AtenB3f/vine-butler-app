@@ -35,7 +35,7 @@ class PropertyListContent extends ConsumerWidget {
                 viewState: state.items[index],
                 onTap: () => isMobile
                     ? PropertyDetailRoute(id: state.items[index].id).push(context)
-                    : viewModel.action(PropertyListAction.selectItem(state.items[index].id)),
+                    : viewModel.action(PropertyListAction.item(state.items[index].id)),
                 onDetailTap: isMobile ? null : () => PropertyDetailRoute(id: state.items[index].id).push(context),
               ),
             ),
