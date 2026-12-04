@@ -116,7 +116,7 @@ flutter run
 # 특정 디바이스 지정 실행
 flutter run -d [device-id]
 
-# API 키 주입 실행 (env.json에 NAVER_MAPS_CLIENT_ID / NAVER_MAPS_CLIENT_SECRET / JUSO_CONFM_KEY 작성, Windows 빌드는 WINDOWS_UPDATE_URL도 필요, env.json은 gitignore)
+# API 키 주입 실행 (env.json에 NAVER_MAPS_CLIENT_ID / NAVER_MAPS_CLIENT_SECRET / JUSO_CONFM_KEY / SUPPORT_EMAIL 작성, Windows 빌드는 WINDOWS_UPDATE_URL도 필요, env.json은 gitignore)
 flutter run --dart-define-from-file=env.json
 
 # 개발 실행은 VS Code 실행(F5) 사용 — .vscode/launch.json에 --dart-define-from-file=env.json 포함
