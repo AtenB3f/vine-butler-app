@@ -89,4 +89,65 @@ void main() {
 
     expect(find.text('매물 A'), findsNothing);
   });
+
+  group('콘텐츠 폭 애니메이션', () {
+    const contentKey = Key('content');
+
+    Widget split(DesktopSplitType type, {required bool isContentResizeAnimated}) {
+      return MaterialApp(
+        home: DesktopSplitView(
+          viewState: DesktopSplitViewState(sideWidth: 400, type: type, isContentResizeAnimated: isContentResizeAnimated),
+          side: const SizedBox.expand(key: sideKey),
+          content: const SizedBox.expand(key: contentKey),
+          onResize: (_) {},
+          onResizeEnd: () {},
+        ),
+      );
+    }
+
+    double contentWidth(WidgetTester tester) => tester.getSize(find.byKey(contentKey)).width;
+
+    void setSize(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1000, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('기본값은 사이드가 열리는 동안 콘텐츠가 함께 줄어든다', (tester) async {
+      setSize(tester);
+      await tester.pumpWidget(split(DesktopSplitType.one, isContentResizeAnimated: true));
+      await tester.pumpWidget(split(DesktopSplitType.two, isContentResizeAnimated: true));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(contentWidth(tester), greaterThan(600));
+    });
+
+    testWidgets('끄면 사이드가 열리는 중간에도 콘텐츠는 이미 열린 뒤 너비이고 사이드가 밀려 들어온다', (tester) async {
+      setSize(tester);
+      await tester.pumpWidget(split(DesktopSplitType.one, isContentResizeAnimated: false));
+      await tester.pumpWidget(split(DesktopSplitType.two, isContentResizeAnimated: false));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(contentWidth(tester), 600);
+      expect(tester.getTopLeft(find.byKey(sideKey)).dx, greaterThan(600));
+
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(find.byKey(sideKey)).dx, 600);
+    });
+
+    testWidgets('끄면 사이드가 닫히는 동안 콘텐츠 너비를 유지하고 다 닫힌 뒤 전체 너비가 된다', (tester) async {
+      setSize(tester);
+      await tester.pumpWidget(split(DesktopSplitType.two, isContentResizeAnimated: false));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(split(DesktopSplitType.one, isContentResizeAnimated: false));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(contentWidth(tester), 600);
+
+      await tester.pumpAndSettle();
+
+      expect(contentWidth(tester), 1000);
+    });
+  });
 }

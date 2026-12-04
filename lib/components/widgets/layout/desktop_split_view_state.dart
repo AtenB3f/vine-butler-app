@@ -8,10 +8,12 @@ class DesktopSplitViewState {
   final double sideWidth;
   final DesktopSplitType type;
   final double minWidth;
+  final bool isContentResizeAnimated;
 
   const DesktopSplitViewState({
     required this.sideWidth,
     this.type = DesktopSplitType.two,
     this.minWidth = 360,
+    this.isContentResizeAnimated = true,
   });
 }

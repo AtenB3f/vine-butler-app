@@ -42,11 +42,15 @@ class _WindowsMapState extends State<WindowsMap> {
 
     if (!_isReady || pins == null) { return; }
 
+    final focusRequest = widget.viewState.focusRequest;
+
     if (webMapHtml(oldWidget.viewState, pins) != webMapHtml(widget.viewState, pins)) {
       _load();
-    } else if (oldWidget.viewState.selectedMarkerId != widget.viewState.selectedMarkerId) {
-      _select();
+      return;
     }
+
+    if (oldWidget.viewState.selectedMarkerId != widget.viewState.selectedMarkerId) { _select(); }
+    if (focusRequest != null && oldWidget.viewState.focusRequest != focusRequest) { _focus(focusRequest.markerId); }
   }
 
   @override
@@ -106,6 +110,10 @@ class _WindowsMapState extends State<WindowsMap> {
 
   void _select() {
     _controller.executeScript(selectMarkerScript(widget.viewState.selectedMarkerId));
+  }
+
+  void _focus(String id) {
+    _controller.executeScript(focusMarkerScript(id));
   }
 
   @override

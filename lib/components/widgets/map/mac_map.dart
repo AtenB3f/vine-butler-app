@@ -44,11 +44,15 @@ class _MacMapState extends State<MacMap> {
 
     if (pins == null) { return; }
 
+    final focusRequest = widget.viewState.focusRequest;
+
     if (webMapHtml(oldWidget.viewState, pins) != webMapHtml(widget.viewState, pins)) {
       _load();
-    } else if (oldWidget.viewState.selectedMarkerId != widget.viewState.selectedMarkerId) {
-      _select();
+      return;
     }
+
+    if (oldWidget.viewState.selectedMarkerId != widget.viewState.selectedMarkerId) { _select(); }
+    if (focusRequest != null && oldWidget.viewState.focusRequest != focusRequest) { _focus(focusRequest.markerId); }
   }
 
   Future<void> _initialize() async {
@@ -75,6 +79,10 @@ class _MacMapState extends State<MacMap> {
 
   void _select() {
     _controller.runJavaScript(selectMarkerScript(widget.viewState.selectedMarkerId));
+  }
+
+  void _focus(String id) {
+    _controller.runJavaScript(focusMarkerScript(id));
   }
 
   @override

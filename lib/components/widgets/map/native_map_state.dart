@@ -28,11 +28,13 @@ class _NativeMapState extends State<NativeMap> {
         current.userLocation == null &&
         !listEquals(_points(old.markers), _points(current.markers));
     final isCameraChanged = isChangePoint || old.cameraRequest != current.cameraRequest;
+    final isFocusChanged = current.focusRequest != null && old.focusRequest != current.focusRequest;
 
     if (isChangeMarkers) { _updateMarkers(); }
     if (old.userLocation != current.userLocation) { _showUserLocation(); }
     if (isCameraChanged) { _moveCamera(); }
     if (!isChangeMarkers && old.selectedMarkerId != current.selectedMarkerId) { _select(old.selectedMarkerId, current.selectedMarkerId); }
+    if (isFocusChanged) { WidgetsBinding.instance.addPostFrameCallback((_) => _focus()); }
   }
 
   List<(double, double)> _points(List<NaverMarkerViewState> markers) {
@@ -177,6 +179,20 @@ class _NativeMapState extends State<NativeMap> {
     }
 
     await controller.updateCamera(_fitCamera(markers));
+  }
+
+  Future<void> _focus() async {
+    final controller = _controller;
+    final marker = widget.viewState.selectedMarker;
+    final focusRequest = widget.viewState.focusRequest;
+
+    if (!mounted || controller == null || marker == null || focusRequest == null) { return; }
+
+    final pivot = focusRequest.pivot(context.size ?? Size.zero);
+    final update = NCameraUpdate.scrollAndZoomTo(target: NLatLng(marker.latitude, marker.longitude))
+      ..setPivot(NPoint(pivot.x, pivot.y));
+
+    await controller.updateCamera(update);
   }
 
   /// 내 위치 표시

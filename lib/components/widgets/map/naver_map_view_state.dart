@@ -12,6 +12,7 @@ class NaverMapViewState {
   final String? selectedMarkerId;
   final bool isLoaded;
   final int cameraRequestId;
+  final EdgeInsets coveredPadding;
 
   const NaverMapViewState({
     required this.clientId,
@@ -24,7 +25,10 @@ class NaverMapViewState {
     this.selectedMarkerId,
     this.isLoaded = true,
     this.cameraRequestId = 0,
+    this.coveredPadding = EdgeInsets.zero,
   });
+
+  NaverMarkerViewState? get selectedMarker => markers.where((marker) => marker.id == selectedMarkerId).firstOrNull;
 
   NaverMapCameraRequest get cameraRequest => NaverMapCameraRequest(
         cameraLocation: cameraLocation,
@@ -33,6 +37,12 @@ class NaverMapViewState {
         isLoaded: isLoaded,
         requestId: cameraRequestId,
       );
+
+  NaverMapFocusRequest? get focusRequest {
+    final markerId = selectedMarkerId;
+
+    return markerId == null ? null : NaverMapFocusRequest(markerId: markerId, coveredPadding: coveredPadding);
+  }
 }
 
 class NaverMapCameraRequest {
@@ -61,6 +71,29 @@ class NaverMapCameraRequest {
 
   @override
   int get hashCode => Object.hash(cameraLocation, userLocation, zoom, isLoaded, requestId);
+}
+
+class NaverMapFocusRequest {
+  final String markerId;
+  final EdgeInsets coveredPadding;
+
+  const NaverMapFocusRequest({required this.markerId, required this.coveredPadding});
+
+  ({double x, double y}) pivot(Size size) {
+    if (size.isEmpty) { return (x: 0.5, y: 0.5); }
+
+    final x = coveredPadding.left + (size.width - coveredPadding.horizontal) / 2;
+    final y = coveredPadding.top + (size.height - coveredPadding.vertical) / 2;
+
+    return (x: (x / size.width).clamp(0, 1), y: (y / size.height).clamp(0, 1));
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is NaverMapFocusRequest && other.markerId == markerId && other.coveredPadding == coveredPadding;
+
+  @override
+  int get hashCode => Object.hash(markerId, coveredPadding);
 }
 
 /// 카메라가 멈춘 시점의 지도 상태 (중심, zoom, 화면에 보이는 범위)
