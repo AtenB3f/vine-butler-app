@@ -36,7 +36,7 @@ paths:
   - `fakes/fake_<인터페이스 이름>.dart`: domain Repository 인터페이스의 fake 구현
   - `fakes/fixed_<VM 파일 이름>.dart`: 받은 ViewState만 돌려주는 VM (아래 "4. 상태별 화면 테스트")
   - 여러 테스트 파일이 함께 쓰는 값·함수는 **용도가 드러나는 이름**의 파일로 둔다 (예: 대기 시간 `afterDebounce` → `durations.dart`). `constants.dart`·`utils.dart`처럼 넓은 이름은 쓰지 않고, 목업 데이터는 넣지 않는다
-  - `golden.dart`: 앱 폰트를 읽는 `loadAppFonts()` (아래 "앱 폰트·화면 크기")
+  - `golden.dart`: 앱 폰트를 읽는 `loadAppFonts()`, 화면 크기를 고정해 그리는 `pumpGolden()`·`settleGolden()`, 화면 크기 상수(`mobileSize`·`desktopSize`·`tallMobileSize`·`tallDesktopSize`) (아래 "앱 폰트·화면 크기", "5. 골든 테스트")
   - `screenshot.dart`: 위젯을 그려 PNG로 저장하는 `pumpScreen()`·`saveScreenshot()` (아래 "4. 상태별 화면 테스트")
 - 한 테스트 파일의 동작에만 묶인 테스트용 어댑터(`_CountingAdapter` 등)는 그 파일 안에 private으로 둔다
 
@@ -86,7 +86,8 @@ paths:
 ### 앱 폰트·화면 크기
 - 테스트 기본 폰트(Ahem)는 글자가 네모로 나오므로, 글자 모양이 결과에 영향을 주는 테스트는 앱 폰트 Pretendard(`assets/fonts/`)를 `FontLoader`로 불러온다
 - **폰트는 디자인 스펙·상태별 화면·골든 테스트에서만 읽는다.** 유닛·통합 테스트는 읽지 않는다 (실행 시간)
-- `test/helpers/golden.dart`의 `loadAppFonts()`를 필요한 테스트 파일의 `setUpAll`에서 부른다 (파일마다 한 번만 읽음). 없으면 처음 디자인 스펙·상태별 화면·골든 테스트를 만드는 작업에서 함께 만든다
+- `test/helpers/golden.dart`의 `loadAppFonts()`를 필요한 테스트 파일의 `setUpAll`에서 부른다 (파일마다 한 번만 읽음). 테스트 파일 안에 폰트 로딩 함수를 따로 만들지 않는다
+- 화면 크기는 `golden.dart`의 상수(`mobileSize` 390×844, `desktopSize` 1280×800, 세로로 긴 화면 `tallMobileSize`·`tallDesktopSize`)를 먼저 쓴다
 - `test/flutter_test_config.dart`는 모든 테스트 앞에서 실행되므로 **폰트 로딩을 넣지 않는다** (골든 기준 폴더만 정함)
 - 화면 크기를 바꾸면 `tester.view.physicalSize`·`devicePixelRatio`를 정하고 `addTearDown(tester.view.reset)`
 
@@ -293,7 +294,10 @@ PNG와 같은 폴더에 둔다 (`test/screenshots/mock/<페이지명>/review.md`
   - `test/features/property_list/presentation/screens/property_list_golden_test.dart`, `test/components/widgets/keypad/price_keypad_golden_test.dart`
 - 경로 지정: `matchesGoldenFile`은 기본적으로 테스트 파일 기준 상대 경로라서, `test/flutter_test_config.dart`에서 비교 기준 폴더를 `test/goldens/`로 바꾼다. 그러면 테스트에서는 `matchesGoldenFile('property_list/empty.png')`처럼 `test/goldens/` 아래 경로만 쓴다
   - `goldenFileComparator = LocalFileComparator(Uri.file('${Directory.current.path}/test/goldens/flutter_test_config.dart'))` (파일 이름은 기준 폴더를 정하는 용도라 실제로 없어도 됨)
-  - 없으면 처음 골든을 만드는 작업에서 함께 만든다
+  - 이 파일과 `test/helpers/golden.dart`는 골든 외 테스트에도 영향이 없는 공용 도구라 git에 올려 둔다 (골든 PNG·`*_golden_test.dart`만 gitignore 대상). 골든 작업 때마다 다시 만들지 않는다
+- 페이지·컴포넌트 골든은 `pumpGolden(tester, <위젯>, overrides: [...], size: desktopSize)`로 그린다
+  - `ProviderScope(overrides)` + `MaterialApp(theme: Pretendard)`로 감싸고, 화면 크기 고정·`addTearDown(tester.view.reset)`·이미지 로딩 대기(`settleGolden`)까지 한다
+  - 화면 이동·입력 뒤 다시 찍을 때는 `settleGolden(tester)`로 기다린 뒤 `matchesGoldenFile`을 부른다
 - **골든은 git에 올리지 않는다.** 기준 이미지(`test/goldens/`)와 테스트 코드(`*_golden_test.dart`) 모두 gitignore 대상이다
   - 기준 PNG가 없으면 `matchesGoldenFile`이 실패하므로, 테스트 코드만 커밋되면 새로 clone한 폴더·CI의 `flutter test`가 깨진다. 그래서 코드도 함께 뺀다
   - 커밋 계획에 골든 파일을 넣지 않는다
