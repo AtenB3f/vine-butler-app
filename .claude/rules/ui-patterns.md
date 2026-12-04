@@ -245,6 +245,21 @@ viewModel.action(ChangeName(name));                          // ✗ 전역 publi
 viewModel.action(ApplyPropertyOwnerAction.changeName(name)); // ✓
 ```
 
+### VM의 UseCase 사용
+
+- VM이 쓰는 UseCase는 클래스 맨 위(`build()` 위, 생성자가 있으면 그 아래)에 `late final` 필드로 선언한다: `late final PropertyUseCase _propertyUseCase = ref.read(propertyUseCaseProvider);`
+- 메서드 안에서 `ref.read(xxxUseCaseProvider)`를 매번 부르지 않고 필드를 호출한다 (`splash_vm.dart` 참고)
+- UseCase가 없는 의존성(`imageStorageProvider`, `locationRepositoryProvider`, `appSettingsRepositoryProvider`)도 같은 방식으로 필드에 둔다
+- 저장소 provider(`propertyRepositoryProvider` 등)는 `@visibleForTesting`이라 VM·화면에서 쓰면 analyze가 실패한다. 테스트의 `overrideWithValue`에서만 쓴다
+- provider는 `lib/core/di/`에 기능별 `part` 파일(`property_providers.dart` 등)로 나누고, `providers.dart` 하나만 import한다
+
+### 앱 전역 UI 상태 (AppState)
+
+- 여러 화면이 함께 쓰는 UI 상태(데스크톱 사이드 너비 등)는 `lib/core/shared/app_state.dart`의 `AppState` 필드로 추가한다. 값마다 provider·VM을 따로 만들지 않는다
+- 화면은 `appStateProvider.select((state) => state.필드)`로 필요한 값만 보고, `AppStateAction`으로 바꾼다 (`AppStateAction.windowSideWidth(width)`)
+- 앱 시작 때 불러온 초기값은 `main()`에서 `initialAppStateProvider`를 override해서 넣는다
+- `AppManager`에는 Riverpod 밖에서 써야 하는 값(`mapImagesReady` 등)만 둔다
+
 ## 5. 네비게이션 · 일회성 이벤트
 
 - 화면 이동 실행(`context.push`/`pop`/`go`)은 항상 View에서 한다. VM은 라우터를 호출하지 않는다.

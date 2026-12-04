@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vine_butler/core/network/dio_factory.dart';
@@ -32,74 +33,11 @@ import 'package:vine_butler/domain/usecase/app_update_usecase.dart';
 import 'package:vine_butler/domain/usecase/blog_usecase.dart';
 import 'package:vine_butler/domain/usecase/property_usecase.dart';
 
-final appDatabaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase();
-  ref.onDispose(db.close);
-  return db;
-});
-
-final propertyRepositoryProvider = Provider<PropertyRepository>(
-  (ref) => PropertyRepositoryImpl(ref.watch(appDatabaseProvider)),
-);
-
-final propertyUseCaseProvider = Provider<PropertyUseCase>((ref) => PropertyUseCase(ref.watch(propertyRepositoryProvider)));
-
-final naverMapsDioProvider = Provider<Dio>((ref) {
-  final dio = createDio(const DioType.naverMaps());
-  ref.onDispose(dio.close);
-  return dio;
-});
-
-final jusoDioProvider = Provider<Dio>((ref) {
-  final dio = createDio(const DioType.juso());
-  ref.onDispose(dio.close);
-  return dio;
-});
-
-final addressRepositoryProvider = Provider<AddressRepository>(
-  (ref) => AddressRepositoryImpl(JusoApi(ref.watch(jusoDioProvider)), GeocodeApi(ref.watch(naverMapsDioProvider))),
-);
-
-final addressUseCaseProvider = Provider<AddressUseCase>((ref) => AddressUseCase(ref.watch(addressRepositoryProvider)));
-
-/// 매물 이미지 저장 폴더 (`main()`에서 앱 전용 폴더 아래 경로로 override)
-final imageDirectoryProvider = Provider<Directory>((ref) => throw UnimplementedError());
-
-final imageStorageProvider = Provider<ImageStorage>((ref) => ImageStorageImpl(ref.watch(imageDirectoryProvider)));
-
-final locationRepositoryProvider = Provider<LocationRepository>((ref) => const LocationRepositoryImpl());
-
-final clovaStudioDioProvider = Provider<Dio>((ref) {
-  final dio = createDio(const DioType.clovaStudio());
-  ref.onDispose(dio.close);
-  return dio;
-});
-
-final blogPromptProvider = Provider<BlogPromptBuilder>((ref) => DefaultBlogPrompt.new);
-
-final blogRepositoryProvider = Provider<BlogRepository>(
-  (ref) => BlogRepositoryImpl(
-    ClovaStudioApi(ref.watch(clovaStudioDioProvider)),
-    ref.watch(imageStorageProvider),
-    ref.watch(blogPromptProvider),
-  ),
-);
-
-final userRoleRepositoryProvider = Provider<UserRoleRepository>((ref) => const UserRoleRepositoryImpl());
-
-final blogUseCaseProvider = Provider<BlogUseCase>(
-  (ref) => BlogUseCase(
-    ref.watch(blogRepositoryProvider),
-    ref.watch(propertyRepositoryProvider),
-    ref.watch(userRoleRepositoryProvider),
-  ),
-);
-
-final appSettingsRepositoryProvider = Provider<AppSettingsRepository>((ref) => AppSettingsRepositoryImpl(SharedPreferencesAsync()));
-
-/// 앱 업데이트 저장소
-final appUpdateRepositoryProvider = Provider<AppUpdateRepository>(
-  (ref) => Platform.isWindows ? WindowsAppUpdateRepositoryImpl() : const StoreAppUpdateRepositoryImpl(),
-);
-
-final appUpdateUseCaseProvider = Provider<AppUpdateUseCase>((ref) => AppUpdateUseCase(ref.watch(appUpdateRepositoryProvider)));
+part 'address_providers.dart';
+part 'app_settings_providers.dart';
+part 'app_update_providers.dart';
+part 'blog_providers.dart';
+part 'database_providers.dart';
+part 'location_providers.dart';
+part 'network_providers.dart';
+part 'property_providers.dart';

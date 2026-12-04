@@ -3,6 +3,7 @@ import 'package:vine_butler/core/di/providers.dart';
 import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/domain/model/owner.dart';
 import 'package:vine_butler/domain/model/property_deal.dart';
+import 'package:vine_butler/domain/usecase/property_usecase.dart';
 import 'package:vine_butler/features/apply_property/address/viewmodel/apply_property_address_vm.dart';
 import 'package:vine_butler/features/apply_property/owner/viewmodel/apply_property_owner_vm.dart';
 import 'package:vine_butler/features/apply_property/viewmodel/apply_property_vm.dart';
@@ -89,6 +90,8 @@ class _ClearError extends ApplyPropertyExtraAction {
 }
 
 class ApplyPropertyExtraVM extends Notifier<ApplyPropertyExtraViewState> {
+  late final PropertyUseCase _propertyUseCase = ref.read(propertyUseCaseProvider);
+
   static const List<int> roomCountOptions = [1, 2, 3, 4];
 
   static const List<String> furnitureOptions = [
@@ -173,7 +176,7 @@ class ApplyPropertyExtraVM extends Notifier<ApplyPropertyExtraViewState> {
     state = state.copyWith(isSaving: true);
 
     try {
-      final id = await ref.read(propertyUseCaseProvider).create(
+      final id = await _propertyUseCase.create(
         owner: Owner(name: owner.name.trim(), phone: owner.phone),
         propertyType: propertyType.types.single,
         deal: PropertyDeal(

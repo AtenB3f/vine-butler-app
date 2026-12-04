@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/router/app_router.dart';
-import 'package:vine_butler/core/shared/app_manager.dart';
+import 'package:vine_butler/core/shared/app_state.dart';
 import 'package:vine_butler/features/property_detail/presentation/view_state/property_detail_view_state.dart';
 import 'package:vine_butler/features/property_detail/presentation/screens/property_detail_content.dart';
 import 'package:vine_butler/features/property_detail/presentation/screens/property_detail_map.dart';
@@ -77,36 +77,38 @@ class PropertyDetailScreen extends ConsumerWidget {
 
   /// 데스크톱 상세 화면
   Widget _desktopScreen(BuildContext context, WidgetRef ref, PropertyDetailViewState state) {
-    return ValueListenableBuilder<double>(
-      valueListenable: AppManager.shared.windowSideWidth,
-      builder: (context, sideWidth, _) => DesktopSplitView(
-        viewState: DesktopSplitViewState(sideWidth: sideWidth),
-        onResize: (width) => AppManager.shared.windowSideWidth.value = width,
-        onResizeEnd: AppManager.shared.saveWindowSideWidth,
-        content: Builder(
-          builder: (infoContext) => AppScaffold(
-            title: '매물 정보',
-            leftIcon: AppIcons.chevronLeftMD,
-            rightIcon: AppIcons.moreMD,
-            onLeftTap: () => context.pop(),
-            onRightTap: () async {
-              final info = infoContext.findRenderObject() as RenderBox;
-              final infoRight = info.localToGlobal(Offset(info.size.width, 0)).dx;
-              final index = await showAppDropdown(
-                context,
-                AppDropdownViewState(
-                  items: [for (final item in _visibleMenuItems(state)) AppDropdownItemViewState(text: item.text, image: item.image)],
-                  selectedIndex: -1,
-                ),
-                topRight: Offset(infoRight - 16, MediaQuery.paddingOf(context).top + 58),
-              );
+    final side = PropertyDetailMap(data: state.data);
+    final content = Builder(
+      builder: (infoContext) => AppScaffold(
+        title: '매물 정보',
+        leftIcon: AppIcons.chevronLeftMD,
+        rightIcon: AppIcons.moreMD,
+        onLeftTap: () => context.pop(),
+        onRightTap: () async {
+          final info = infoContext.findRenderObject() as RenderBox;
+          final infoRight = info.localToGlobal(Offset(info.size.width, 0)).dx;
+          final index = await showAppDropdown(
+            context,
+            AppDropdownViewState(
+              items: [for (final item in _visibleMenuItems(state)) AppDropdownItemViewState(text: item.text, image: item.image)],
+              selectedIndex: -1,
+            ),
+            topRight: Offset(infoRight - 16, MediaQuery.paddingOf(context).top + 58),
+          );
 
-              if (index != null && context.mounted) { _onMenuSelect(context, ref, _visibleMenuItems(state)[index].menu); }
-            },
-            body: _body(state),
-          ),
-        ),
-        side: PropertyDetailMap(data: state.data),
+          if (index != null && context.mounted) { _onMenuSelect(context, ref, _visibleMenuItems(state)[index].menu); }
+        },
+        body: _body(state),
+      ),
+    );
+
+    return Consumer(
+      builder: (_, appStateRef, _) => DesktopSplitView(
+        viewState: DesktopSplitViewState(sideWidth: appStateRef.watch(appStateProvider.select((state) => state.windowSideWidth))),
+        onResize: (width) => appStateRef.read(appStateProvider.notifier).action(AppStateAction.windowSideWidth(width)),
+        onResizeEnd: () => appStateRef.read(appStateProvider.notifier).action(const AppStateAction.saveWindowSideWidth()),
+        side: side,
+        content: content,
       ),
     );
   }

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/router/app_router.dart';
-import 'package:vine_butler/core/shared/app_manager.dart';
+import 'package:vine_butler/core/shared/app_state.dart';
 import 'package:vine_butler/features/property_filter/presentation/view_state/property_filter_view_state.dart';
 import 'package:vine_butler/features/property_list/presentation/view_state/property_preview_view_state.dart';
 import 'package:vine_butler/features/property_filter/presentation/screens/property_filter_panel.dart';
@@ -57,17 +57,19 @@ class PropertyListScreen extends ConsumerWidget {
   }
 
   Widget _desktopScreen(BuildContext context, WidgetRef ref, PropertyListViewState state) {
-    return ValueListenableBuilder<double>(
-      valueListenable: AppManager.shared.windowSideWidth,
-      builder: (context, sideWidth, _) => DesktopSplitView(
+    final side = _previewPanel(context, ref, state);
+    final content = _list(ref, state);
+
+    return Consumer(
+      builder: (_, appStateRef, _) => DesktopSplitView(
         viewState: DesktopSplitViewState(
-          sideWidth: sideWidth,
+          sideWidth: appStateRef.watch(appStateProvider.select((state) => state.windowSideWidth)),
           type: state.selectId != null ? DesktopSplitType.two : DesktopSplitType.one,
         ),
-        onResize: (width) => AppManager.shared.windowSideWidth.value = width,
-        onResizeEnd: AppManager.shared.saveWindowSideWidth,
-        side: _previewPanel(context, ref, state),
-        content: _list(ref, state),
+        onResize: (width) => appStateRef.read(appStateProvider.notifier).action(AppStateAction.windowSideWidth(width)),
+        onResizeEnd: () => appStateRef.read(appStateProvider.notifier).action(const AppStateAction.saveWindowSideWidth()),
+        side: side,
+        content: content,
       ),
     );
   }
