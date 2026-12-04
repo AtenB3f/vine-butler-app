@@ -10,6 +10,17 @@
 - 다른 채팅이 같은 폴더를 쓰고 있으면 `git switch`·`git stash`·`git reset` 대신 `git worktree add`로 옆 폴더에 만들고 그 폴더에서 작업한다
   - `git worktree add -b <브랜치> ../vine-butler-app-<주제> origin/main`
   - upstream이 `origin/main`으로 잡히므로 `git branch --unset-upstream`으로 해제하고, 첫 push는 `git push -u origin <브랜치>`
+- worktree를 새로 만들었으면 작업하는 폴더의 절대 경로를 사용자에게 알린다
+
+## worktree에서 빌드·실행
+- 원래 폴더에만 있는 gitignore 파일이 없어 빌드·실행이 안 될 수 있다. 빌드·실행 전에 확인한다
+  - `.vscode/`(`launch.json`의 `--dart-define-from-file=env.json`): AI가 원래 폴더에서 worktree로 복사한다
+  - `env.json`, 릴리스 서명 파일(`android/key.properties`, `key/`): 민감 파일이라 AI가 복사할 수 없으므로 사용자에게 아래처럼 실행할 명령을 `bash` 코드 블록으로 준다 (경로는 실제 폴더로 채움)
+    - `cp <원래 폴더>/env.json <worktree 경로>/`
+    - 서명 파일은 `aab`·`apk` 빌드할 때만 필요
+  - `flutter pub get`·빌드가 다시 만드는 파일(`android/local.properties`, `ios/Flutter/Generated.xcconfig` 등)은 복사하지 않는다
+- 복사나 실행이 권한·hook에 막히면 우회하지 않고, 사용자가 터미널에서 실행할 명령을 준다
+- worktree에서 빌드한 데이터(Xcode DerivedData)는 worktree 정리 때 함께 지운다 (`task-release` 5-6)
 
 ## 커밋
 - 사용자가 승인한 커밋 계획대로만 커밋한다
@@ -49,4 +60,4 @@
 - 코멘트 중 나중에 할 일만 추려 목록으로 보여 준다. 할 일이 없으면(승인·감사 인사 등) 기록하지 않고 끝낸다
 - 넣을 버전은 **매번 사용자에게 묻는다**. 승인받으면 `docs/roadmap/v<버전>.md`에 `- [ ] 내용 (#PR번호)`로 추가한다
 - 로드맵 수정을 어느 브랜치에 커밋할지(다음 작업 브랜치에 포함 / `docs/` 브랜치로 PR) 사용자에게 묻고, "커밋" 규칙대로 커밋한다 (`docs:`)
-- 작업 브랜치·worktree 정리는 `task-release` 5-6을 따른다
+- 작업 브랜치·worktree와 worktree에서 빌드한 데이터 정리는 `task-release` 5-6을 따른다
