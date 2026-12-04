@@ -25,6 +25,42 @@ class NaverMapViewState {
     this.isLoaded = true,
     this.cameraRequestId = 0,
   });
+
+  NaverMapCameraRequest get cameraRequest => NaverMapCameraRequest(
+        cameraLocation: cameraLocation,
+        userLocation: userLocation,
+        zoom: zoom,
+        isLoaded: isLoaded,
+        requestId: cameraRequestId,
+      );
+}
+
+class NaverMapCameraRequest {
+  final ({double latitude, double longitude}) cameraLocation;
+  final ({double latitude, double longitude})? userLocation;
+  final double zoom;
+  final bool isLoaded;
+  final int requestId;
+
+  const NaverMapCameraRequest({
+    required this.cameraLocation,
+    required this.userLocation,
+    required this.zoom,
+    required this.isLoaded,
+    required this.requestId,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      other is NaverMapCameraRequest &&
+      other.cameraLocation == cameraLocation &&
+      other.userLocation == userLocation &&
+      other.zoom == zoom &&
+      other.isLoaded == isLoaded &&
+      other.requestId == requestId;
+
+  @override
+  int get hashCode => Object.hash(cameraLocation, userLocation, zoom, isLoaded, requestId);
 }
 
 /// 카메라가 멈춘 시점의 지도 상태 (중심, zoom, 화면에 보이는 범위)
