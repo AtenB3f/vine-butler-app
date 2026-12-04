@@ -157,4 +157,44 @@ void main() {
       ),
     );
   });
+
+  group('목록 영역 상태', () {
+    test('매물이 있으면 목록을 보여준다', () async {
+      action(const PropertyListAction.search('역삼'));
+
+      await emit([_property()]);
+
+      expect(state().contentStatus, PropertyListContentStatus.items);
+    });
+
+    test('검색어와 필터 없이 매물이 없으면 등록 안내를 보여준다', () async {
+      await emit([]);
+
+      expect(state().contentStatus, PropertyListContentStatus.empty);
+    });
+
+    test('검색어가 공백뿐이면 등록 안내를 보여준다', () async {
+      action(const PropertyListAction.search('  '));
+
+      await emit([]);
+
+      expect(state().contentStatus, PropertyListContentStatus.empty);
+    });
+
+    test('검색어가 있는데 매물이 없으면 검색 결과 없음을 보여준다', () async {
+      action(const PropertyListAction.search('테헤란'));
+
+      await emit([]);
+
+      expect(state().contentStatus, PropertyListContentStatus.searchEmpty);
+    });
+
+    test('필터만 있는데 매물이 없으면 검색 결과 없음을 보여준다', () async {
+      action(const PropertyListAction.filter(PropertyFilterData(transactionType: PropertyTransactionType.rent)));
+
+      await emit([]);
+
+      expect(state().contentStatus, PropertyListContentStatus.searchEmpty);
+    });
+  });
 }

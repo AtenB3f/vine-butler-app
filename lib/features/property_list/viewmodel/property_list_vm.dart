@@ -14,6 +14,12 @@ import 'package:vine_butler/features/property_list/presentation/view_state/prope
 
 final propertyListVMProvider = NotifierProvider<PropertyListVM, PropertyListViewState>(PropertyListVM.new);
 
+enum PropertyListContentStatus {
+  items,
+  empty,
+  searchEmpty
+}
+
 class PropertyListViewState {
   static const int maxPanelResultCount = 5;
 
@@ -43,6 +49,13 @@ class PropertyListViewState {
     if (query.isEmpty) { return const []; }
 
     return items.take(maxPanelResultCount).toList();
+  }
+
+  PropertyListContentStatus get contentStatus {
+    if (items.isNotEmpty) { return PropertyListContentStatus.items; }
+    if (query.trim().isNotEmpty || filter.isApplied) { return PropertyListContentStatus.searchEmpty; }
+
+    return PropertyListContentStatus.empty;
   }
 
   AppBndSearchStatus get bndStatus => status.bndStatus(query: query, isFilterApplied: filter.isApplied);
