@@ -71,7 +71,7 @@ class PropertyDetailScreen extends ConsumerWidget {
 
         if (index != null && context.mounted) { _onMenuSelect(context, ref, _visibleMenuItems(state)[index].menu); }
       },
-      body: _body(state, false),
+      body: _body(state, false, (call) => _onCall(context, ref, call)),
     );
   }
 
@@ -98,7 +98,7 @@ class PropertyDetailScreen extends ConsumerWidget {
 
           if (index != null && context.mounted) { _onMenuSelect(context, ref, _visibleMenuItems(state)[index].menu); }
         },
-        body: _body(state, true),
+        body: _body(state, true, null),
       ),
     );
 
@@ -113,10 +113,10 @@ class PropertyDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _body(PropertyDetailViewState state, bool isDesktop) {
+  Widget _body(PropertyDetailViewState state, bool isDesktop, ValueChanged<PropertyDetailCall>? onCall) {
     if (state.status != PropertyDetailStatus.loaded) { return PropertyDetailContent(id: id); }
 
-    final content = PropertyDetailContent(id: id);
+    final content = PropertyDetailContent(id: id, onCall: onCall);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 40),
@@ -156,6 +156,14 @@ class PropertyDetailScreen extends ConsumerWidget {
     if (isConfirmed != true || !context.mounted) { return; }
 
     ref.read(propertyDetailVMProvider(id).notifier).action(const PropertyDetailAction.delete());
+  }
+
+  Future<void> _onCall(BuildContext context, WidgetRef ref, PropertyDetailCall call) async {
+    final isConfirmed = await showAppAlertDialog(context, call.dialog);
+
+    if (isConfirmed != true || !context.mounted) { return; }
+
+    ref.read(propertyDetailVMProvider(id).notifier).action(PropertyDetailAction.call(call));
   }
 
   void _onEvent(BuildContext context, PropertyDetailEvent event) {

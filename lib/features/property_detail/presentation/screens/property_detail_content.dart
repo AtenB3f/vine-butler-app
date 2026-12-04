@@ -13,8 +13,9 @@ import 'package:vine_butler/features/property_detail/viewmodel/property_detail_v
 
 class PropertyDetailContent extends ConsumerWidget {
   final String id;
+  final ValueChanged<PropertyDetailCall>? onCall;
 
-  const PropertyDetailContent({super.key, required this.id});
+  const PropertyDetailContent({super.key, required this.id, this.onCall});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,7 +43,7 @@ class PropertyDetailContent extends ConsumerWidget {
       children: [
         PropertyDetailHeader(id: id, data: data, isMapVisible: isMapVisible),
         PropertyDetailPriceInfo(data: data),
-        PropertyDetailOwner(data: data),
+        PropertyDetailOwner(data: data, onCall: onCall),
         PropertyDetailOptions(data: data),
         // if (data.postTitle case final postTitle?)
         //   PropertyDetailPost(

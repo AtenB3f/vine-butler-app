@@ -1,3 +1,4 @@
+import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/domain/model/property.dart';
 import 'package:vine_butler/domain/property_type.dart';
 import 'package:vine_butler/shared/utils/utils.dart';
@@ -59,6 +60,7 @@ class PropertyDetailData {
   final int? maintenanceCost;  // 관리비
   final double? areaExclusive; // 전용면적
   final int? roomCount; // 방 개수
+  final String ownerName;
   final String ownerPhone;  // 집주인 핸드폰 번호
   final String? agentCompany;  // 공인중개사무소
   final String? agentName;  // 공인중개사 이름
@@ -85,6 +87,7 @@ class PropertyDetailData {
     this.maintenanceCost,
     this.areaExclusive,
     this.roomCount,
+    required this.ownerName,
     required this.ownerPhone,
     this.agentCompany,
     this.agentName,
@@ -104,6 +107,17 @@ class PropertyDetailData {
 
   bool get isImages => imagePaths.isNotEmpty;
 
+  PropertyDetailCall get ownerCall => PropertyDetailCall(callee: ownerName.isEmpty ? '집주인' : '$ownerName님', phone: ownerPhone);
+
+  PropertyDetailCall? get agentCall {
+    final phone = agentPhone;
+    final name = agentName;
+
+    if (phone == null) { return null; }
+
+    return PropertyDetailCall(callee: name == null || name.isEmpty ? '공인중개사' : '$name님', phone: phone);
+  }
+
   factory PropertyDetailData.fromDomain(Property property, {required String Function(String fileName) imagePath}) {
     final address = property.address;
 
@@ -116,6 +130,7 @@ class PropertyDetailData {
       monthlyAmount: property.deal.monthlyRent,
       maintenanceCost: property.maintenanceCost,
       roomCount: property.roomCount,
+      ownerName: property.owner.name,
       ownerPhone: property.owner.phone,
       vicinity: const [],
       isAvailableParking: property.isParkingAvailable == true,
@@ -128,6 +143,24 @@ class PropertyDetailData {
       postTitle: property.blogPost?.title,
       latitude: address.latitude,
       longitude: address.longitude,
+    );
+  }
+}
+
+class PropertyDetailCall {
+  final String callee;
+  final String phone;
+
+  const PropertyDetailCall({required this.callee, required this.phone});
+
+  Uri get telUri => Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^0-9+]'), ''));
+
+  AppAlertDialogViewState get dialog {
+    return AppAlertDialogViewState(
+      title: '$callee에게 전화를 걸까요?',
+      message: '$phone 번호로 연결합니다.',
+      primaryText: '통화',
+      secondaryText: '취소',
     );
   }
 }

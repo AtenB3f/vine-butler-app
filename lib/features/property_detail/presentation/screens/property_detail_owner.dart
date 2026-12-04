@@ -4,11 +4,14 @@ import 'package:vine_butler/features/property_detail/presentation/view_state/pro
 
 class PropertyDetailOwner extends StatelessWidget {
   final PropertyDetailData data;
+  final ValueChanged<PropertyDetailCall>? onCall;
 
-  const PropertyDetailOwner({super.key, required this.data});
+  const PropertyDetailOwner({super.key, required this.data, this.onCall});
 
   @override
   Widget build(BuildContext context) {
+    final agentCall = data.agentCall;
+
     return Column(
       spacing: 14,
       children: [
@@ -17,11 +20,10 @@ class PropertyDetailOwner extends StatelessWidget {
           children: [
             _optionTitle('집주인'),
             const Spacer(),
-            AppIcons.callSM(BaseColor.dark),
-            AppFontStyle.body3.text(data.ownerPhone, TextColor.dark),
+            _phone(data.ownerCall, AppIcons.callSM(BaseColor.dark)),
           ],
         ),
-        if (data.agentPhone != null) ... [
+        if (agentCall != null) ... [
           Row(
             spacing: 8,
             children: [
@@ -30,10 +32,7 @@ class PropertyDetailOwner extends StatelessWidget {
               if (data.agentCompany case final agentCompany?) ... [
                 AppFontStyle.body2.text(agentCompany, TextColor.medium),
               ],
-              AppIcons.callSM(),
-              if (data.agentPhone case final agentPhone?) ... [
-                AppFontStyle.body3.text(agentPhone, TextColor.dark),
-              ]
+              _phone(agentCall, AppIcons.callSM()),
             ],
           )
         ]
@@ -43,5 +42,21 @@ class PropertyDetailOwner extends StatelessWidget {
 
   Text _optionTitle(String title) {
     return AppFontStyle.body1.text(title, TextColor.light);
+  }
+
+  Widget _phone(PropertyDetailCall call, Widget icon) {
+    final onCall = this.onCall;
+    final phone = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        icon,
+        AppFontStyle.body3.text(call.phone, TextColor.dark),
+      ],
+    );
+
+    if (onCall == null) { return phone; }
+
+    return Pressable(onTap: () => onCall(call), child: phone);
   }
 }
