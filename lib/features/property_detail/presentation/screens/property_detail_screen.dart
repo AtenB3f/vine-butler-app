@@ -71,7 +71,7 @@ class PropertyDetailScreen extends ConsumerWidget {
 
         if (index != null && context.mounted) { _onMenuSelect(context, ref, _visibleMenuItems(state)[index].menu); }
       },
-      body: _body(state),
+      body: _body(state, false),
     );
   }
 
@@ -98,7 +98,7 @@ class PropertyDetailScreen extends ConsumerWidget {
 
           if (index != null && context.mounted) { _onMenuSelect(context, ref, _visibleMenuItems(state)[index].menu); }
         },
-        body: _body(state),
+        body: _body(state, true),
       ),
     );
 
@@ -113,12 +113,14 @@ class PropertyDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _body(PropertyDetailViewState state) {
+  Widget _body(PropertyDetailViewState state, bool isDesktop) {
     if (state.status != PropertyDetailStatus.loaded) { return PropertyDetailContent(id: id); }
+
+    final content = PropertyDetailContent(id: id);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 40),
-      child: PropertyDetailContent(id: id),
+      child: isDesktop ? Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: content)) : content,
     );
   }
 

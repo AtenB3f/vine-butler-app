@@ -50,6 +50,7 @@ export 'widgets/tag/gray_tag.dart';
 export 'widgets/tag/line_tag.dart';
 export 'widgets/tag/icon_tag.dart';
 export 'widgets/layout/app_keyboard_scroll_view.dart';
+export 'widgets/layout/app_overflow_clip.dart';
 export 'widgets/layout/app_scaffold.dart';
 export 'widgets/layout/desktop_split_view.dart';
 export 'widgets/layout/desktop_split_view_state.dart';
