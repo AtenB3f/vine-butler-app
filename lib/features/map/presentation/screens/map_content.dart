@@ -12,11 +12,18 @@ import 'package:vine_butler/features/map/presentation/screens/map_property_card.
 import 'package:vine_butler/features/map/presentation/screens/map_top_section.dart';
 import 'package:vine_butler/features/property_filter/presentation/screens/property_filter_tags.dart';
 
-class MapContent extends ConsumerWidget {
+class MapContent extends ConsumerStatefulWidget {
   const MapContent({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MapContent> createState() => _MapContentState();
+}
+
+class _MapContentState extends ConsumerState<MapContent> {
+  double _cardHeight = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(mapVMProvider);
     final viewModel = ref.read(mapVMProvider.notifier);
 
@@ -49,6 +56,7 @@ class MapContent extends ConsumerWidget {
                   child: _AnimatedCard(
                     selected: state.selected,
                     onTap: (id) => PropertyDetailRoute(id: id).push(context),
+                    onHeight: (height) => setState(() => _cardHeight = height),
                   ),
                 ),
             ],
@@ -70,6 +78,7 @@ class MapContent extends ConsumerWidget {
       selectedMarkerId: state.selected?.id,
       isLoaded: state.isLoaded,
       cameraRequestId: state.cameraRequestId,
+      coveredPadding: EdgeInsets.only(bottom: _cardHeight),
     );
 
     void onMarkerTap(String id) => viewModel.action(MapAction.select(id));
@@ -93,8 +102,9 @@ class MapContent extends ConsumerWidget {
 class _AnimatedCard extends StatefulWidget {
   final MapPropertyCardViewState? selected;
   final ValueChanged<String> onTap;
+  final ValueChanged<double> onHeight;
 
-  const _AnimatedCard({required this.selected, required this.onTap});
+  const _AnimatedCard({required this.selected, required this.onTap, required this.onHeight});
 
   @override
   State<_AnimatedCard> createState() => _AnimatedCardState();
@@ -103,7 +113,9 @@ class _AnimatedCard extends StatefulWidget {
 class _AnimatedCardState extends State<_AnimatedCard> {
   static const Duration _duration = Duration(milliseconds: 250);
 
+  final GlobalKey _cardKey = GlobalKey();
   late MapPropertyCardViewState? _card = widget.selected;
+  double _height = 0;
 
   @override
   void didUpdateWidget(covariant _AnimatedCard oldWidget) {
@@ -112,10 +124,21 @@ class _AnimatedCardState extends State<_AnimatedCard> {
     if (widget.selected != null) { _card = widget.selected; }
   }
 
+  void _reportHeight() {
+    final height = _cardKey.currentContext?.size?.height;
+
+    if (!mounted || height == null || height == _height) { return; }
+
+    _height = height;
+    widget.onHeight(height);
+  }
+
   @override
   Widget build(BuildContext context) {
     final card = _card;
     final isVisible = widget.selected != null;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reportHeight());
 
     return IgnorePointer(
       ignoring: !isVisible,
@@ -123,7 +146,7 @@ class _AnimatedCardState extends State<_AnimatedCard> {
         offset: isVisible ? Offset.zero : const Offset(0, 1),
         duration: _duration,
         curve: Curves.easeOutCubic,
-        child: card == null ? const SizedBox.shrink() : MapPropertyCard(viewState: card, onTap: () => widget.onTap(card.id)),
+        child: card == null ? const SizedBox.shrink() : MapPropertyCard(key: _cardKey, viewState: card, onTap: () => widget.onTap(card.id)),
       ),
     );
   }

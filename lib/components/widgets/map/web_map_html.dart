@@ -43,6 +43,8 @@ String _scriptJson(Object? value) => jsonEncode(value).replaceAll('<', r'\u003c'
 
 String selectMarkerScript(String? id) => 'select(${jsonEncode(id ?? '')});';
 
+String focusMarkerScript(String id) => 'focusMarker(${jsonEncode(id)});';
+
 /// NAVER Maps JavaScript API v3로 지도와 마커를 띄우는 HTML
 ///
 /// - `ncpKeyId`: NCP Maps Application의 Client ID
@@ -111,6 +113,10 @@ function select(id) {
     elements[key].classList.toggle('selected', key === id);
     overlays[key].setZIndex(key === id ? 1 : 0);
   });
+}
+
+function focusMarker(id) {
+  if (overlays[id]) { map.panTo(overlays[id].getPosition(), { duration: 800, easing: 'easeOutCubic' }); }
 }
 
 markers.forEach(function (item) {

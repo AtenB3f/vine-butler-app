@@ -97,5 +97,15 @@ void main() {
       expect(selectMarkerScript('a1'), 'select("a1");');
       expect(selectMarkerScript(null), 'select("");');
     });
+
+    test('포커스 스크립트는 id를 문자열로 넘긴다', () {
+      expect(focusMarkerScript('a1'), 'focusMarker("a1");');
+    });
+
+    test('포커스는 선택한 마커 위치로 800ms 동안 이동한다', () {
+      final result = html(markers: [marker]);
+
+      expect(result, contains("map.panTo(overlays[id].getPosition(), { duration: 800, easing: 'easeOutCubic' });"));
+    });
   });
 }
