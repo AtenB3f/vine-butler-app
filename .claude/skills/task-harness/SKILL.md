@@ -54,6 +54,8 @@ disable-model-invocation: true
 
 ## 6-6. 마무리
 - 반영한 패턴의 `patterns.md` 상태를 `문서화됨`으로 바꾼다
+- `.claude/rules/worklog.md`대로 작업 기록을 남긴다
+  - 서브 세션(다른 세션이 시작한 사이드 세션)이면 `sessions/`·`patterns.md`에 직접 쓰지 않는다. 기록은 `.claude/rules/worklog.md`의 "위치"대로 노트 폴더에 남기고, `sessions/`로 옮기기와 패턴 집계는 메인 세션이 한다
 - 이번에 반영한 항목과 기대하는 지표 변화(예: `규칙 위반` 감소)를 사용자에게 알린다. 아래 태그를 붙인 커밋부터 다음 구간이 시작되고, 다음 `/task-harness`에서 6-1 표로 결과를 확인한다
 - 사용자가 머지했다고 알리면 `.claude/rules/git.md`의 "PR 머지 후"대로 진행한 뒤, 아래 "하네스 버전 태그"를 붙이고 이 대화의 작업이 끝난 것으로 본다
 

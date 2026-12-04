@@ -54,3 +54,4 @@ description: 작업 타입 5. git, 빌드 및 배포 관리. 버전 올리기, �
 - 문서 변경 커밋은 `.claude/rules/git.md` 커밋 규칙대로 사용자 승인 후 진행한다
 - `.claude/rules/worklog.md`대로 작업 기록을 남기고 반복 패턴을 집계한다 (문서에 없는 같은 방식이 3회 이상이면 사용자에게 알림)
   - 이 작업은 새 세션 하나에서 진행하므로, 기록 front matter에 `dart run tool/harness_eval.dart session <세션 id>` 출력(토큰·진행 시간·비용·허락·계획 수정·자동 실행 등)을 붙여 넣는다 (`.claude/rules/worklog.md`의 "대화 기록에서 뽑는 값")
+  - 서브 세션(다른 세션이 시작한 사이드 세션)이면 `sessions/`·`patterns.md`에 직접 쓰지 않는다. 기록은 `.claude/rules/worklog.md`의 "위치"대로 노트 폴더에 남기고, `sessions/`로 옮기기와 패턴 집계는 메인 세션이 한다
