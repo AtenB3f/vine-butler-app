@@ -61,3 +61,9 @@
 - 넣을 버전은 **매번 사용자에게 묻는다**. 승인받으면 `docs/roadmap/v<버전>.md`에 `- [ ] 내용 (#PR번호)`로 추가한다
 - 로드맵 수정을 어느 브랜치에 커밋할지(다음 작업 브랜치에 포함 / `docs/` 브랜치로 PR) 사용자에게 묻고, "커밋" 규칙대로 커밋한다 (`docs:`)
 - 작업 브랜치·worktree와 worktree에서 빌드한 데이터 정리는 `task-release` 5-6을 따른다
+
+## main 최신화
+- 로컬 `main`은 `main`에서 `git pull`로 맞춘다
+- 작업 브랜치·worktree를 최신 main으로 올릴 때는 `git pull --ff-only origin main`
+- `git merge origin/main`처럼 로컬에서 merge 명령을 쓰지 않는다 (`--ff-only` 포함, 머지는 사용자가 GitHub에서 함)
+- 커밋 안 한 변경과 겹쳐 pull이 막히면 stash하지 말고 사용자에게 알린다
