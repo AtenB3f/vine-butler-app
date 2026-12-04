@@ -6,6 +6,8 @@ import 'package:vine_butler/components/components.dart';
 import 'package:vine_butler/core/di/providers.dart';
 import 'package:vine_butler/domain/model/property.dart';
 import 'package:vine_butler/domain/property_type.dart';
+import 'package:vine_butler/domain/repository/location_repository.dart';
+import 'package:vine_butler/domain/usecase/property_usecase.dart';
 import 'package:vine_butler/features/map/presentation/view_state/map_property_card_view_state.dart';
 import 'package:vine_butler/features/map/presentation/view_state/map_view_state.dart';
 import 'package:vine_butler/features/property_filter/presentation/view_state/property_filter_view_state.dart';
@@ -15,12 +17,80 @@ import 'package:vine_butler/shared/utils/utils.dart';
 
 final mapVMProvider = NotifierProvider<MapVM, MapViewState>(MapVM.new);
 
+enum MapLoadStatus {
+  property,
+  location,
+  all
+}
+
+sealed class MapAction {
+  const MapAction();
+
+  const factory MapAction.select(String id) = _Select;
+  const factory MapAction.clear() = _Clear;
+  const factory MapAction.search(String query) = _Search;
+  const factory MapAction.togglePanel(bool isPresented) = _TogglePanel;
+  const factory MapAction.filter(PropertyFilterData data) = _Filter;
+  const factory MapAction.locate() = _Locate;
+  const factory MapAction.moveCamera(NaverMapCamera camera) = _MoveCamera;
+  const factory MapAction.openSettings() = _OpenSettings;
+  const factory MapAction.consume() = _Consume;
+}
+
+class _Select extends MapAction {
+  final String id;
+
+  const _Select(this.id);
+}
+
+class _Clear extends MapAction {
+  const _Clear();
+}
+
+class _Search extends MapAction {
+  final String query;
+
+  const _Search(this.query);
+}
+
+class _TogglePanel extends MapAction {
+  final bool isPresented;
+
+  const _TogglePanel(this.isPresented);
+}
+
+class _Filter extends MapAction {
+  final PropertyFilterData data;
+
+  const _Filter(this.data);
+}
+
+class _Locate extends MapAction {
+  const _Locate();
+}
+
+class _MoveCamera extends MapAction {
+  final NaverMapCamera camera;
+
+  const _MoveCamera(this.camera);
+}
+
+class _OpenSettings extends MapAction {
+  const _OpenSettings();
+}
+
+class _Consume extends MapAction {
+  const _Consume();
+}
+
 class MapVM extends Notifier<MapViewState> {
+  late final PropertyUseCase _propertyUseCase = ref.read(propertyUseCaseProvider);
+  late final LocationRepository _locationRepository = ref.read(locationRepositoryProvider);
+
   List<Property> _properties = const [];
   StreamSubscription<List<Property>>? _subscription;
   NaverMapCamera? _camera;
-  bool _isPropertyLoaded = false;
-  bool _isLocationLoaded = false;
+  MapLoadStatus? _loadStatus;
 
   @override
   MapViewState build() {
@@ -29,8 +99,8 @@ class MapVM extends Notifier<MapViewState> {
 
     ref.onDispose(() => _subscription?.cancel());
     _filtering(initial);
-    _isLocationLoaded = !isMobile;
 
+    if (!isMobile) { _loaded(MapLoadStatus.location); }
     if (isMobile) { _loadUserLocation(); }
 
     return initial;
@@ -70,7 +140,7 @@ class MapVM extends Notifier<MapViewState> {
         state = state.copyWith(markers: _markers(selectedId: state.selected?.id));
 
       case _OpenSettings():
-        ref.read(locationRepositoryProvider).openSettings();
+        _locationRepository.openSettings();
 
       case _Consume():
         state = state.copyWith(event: () => null);
@@ -82,15 +152,13 @@ class MapVM extends Notifier<MapViewState> {
   /// - 다시 묻지 않음으로 거부된 상태면 설정 이동 팝업 이벤트
   /// - 위치를 받으면 카메라 이동 요청 번호를 올려 지도를 내 위치로 옮김
   Future<void> _locate() async {
-    final repository = ref.read(locationRepositoryProvider);
-
-    if (await repository.isPermanentlyDenied()) {
+    if (await _locationRepository.isPermanentlyDenied()) {
       if (ref.mounted) { state = state.copyWith(event: () => MapEvent.locationPermission); }
 
       return;
     }
 
-    final location = await repository.current();
+    final location = await _locationRepository.current();
 
     if (!ref.mounted || location == null) { return; }
 
@@ -102,11 +170,11 @@ class MapVM extends Notifier<MapViewState> {
   }
 
   Future<void> _loadUserLocation() async {
-    final location = await ref.read(locationRepositoryProvider).current();
+    final location = await _locationRepository.current();
 
     if (!ref.mounted) { return; }
 
-    _isLocationLoaded = true;
+    _loaded(MapLoadStatus.location);
     state = state.copyWith(userLocation: () => location);
     _completeLoad();
   }
@@ -115,12 +183,18 @@ class MapVM extends Notifier<MapViewState> {
   ///
   /// - 가장 가까운 매물이 `nearbyDistance`보다 멀면 그 위치를 `nearbyLocation`에 담아 첫 카메라에 함께 보여줌
   void _completeLoad() {
-    if (state.isLoaded || !_isPropertyLoaded || !_isLocationLoaded) { return; }
+    if (state.isLoaded || _loadStatus != MapLoadStatus.all) { return; }
 
     state = state.copyWith(
       nearbyLocation: () => _nearbyLocation(),
       isLoaded: true,
     );
+  }
+
+  void _loaded(MapLoadStatus status) {
+    final current = _loadStatus;
+
+    _loadStatus = current == null || current == status ? status : MapLoadStatus.all;
   }
 
   ({double latitude, double longitude})? _nearbyLocation() {
@@ -140,7 +214,7 @@ class MapVM extends Notifier<MapViewState> {
     final condition = target.filter.toCondition(target.query);
 
     _subscription?.cancel();
-    _subscription = ref.read(propertyUseCaseProvider).watchFilter(condition).listen(_update);
+    _subscription = _propertyUseCase.watchFilter(condition).listen(_update);
   }
 
   /// 매물 목록 갱신
@@ -153,7 +227,7 @@ class MapVM extends Notifier<MapViewState> {
         !setEquals({for (final property in _properties) property.id}, {for (final property in properties) property.id});
 
     _properties = properties;
-    _isPropertyLoaded = true;
+    _loaded(MapLoadStatus.property);
 
     final selected = selectId == null ? null : _card(selectId);
 
@@ -261,64 +335,4 @@ class MapVM extends Notifier<MapViewState> {
       },
     );
   }
-}
-
-sealed class MapAction {
-  const MapAction();
-
-  const factory MapAction.select(String id) = _Select;
-  const factory MapAction.clear() = _Clear;
-  const factory MapAction.search(String query) = _Search;
-  const factory MapAction.togglePanel(bool isPresented) = _TogglePanel;
-  const factory MapAction.filter(PropertyFilterData data) = _Filter;
-  const factory MapAction.locate() = _Locate;
-  const factory MapAction.moveCamera(NaverMapCamera camera) = _MoveCamera;
-  const factory MapAction.openSettings() = _OpenSettings;
-  const factory MapAction.consume() = _Consume;
-}
-
-class _Select extends MapAction {
-  final String id;
-
-  const _Select(this.id);
-}
-
-class _Clear extends MapAction {
-  const _Clear();
-}
-
-class _Search extends MapAction {
-  final String query;
-
-  const _Search(this.query);
-}
-
-class _TogglePanel extends MapAction {
-  final bool isPresented;
-
-  const _TogglePanel(this.isPresented);
-}
-
-class _Filter extends MapAction {
-  final PropertyFilterData data;
-
-  const _Filter(this.data);
-}
-
-class _Locate extends MapAction {
-  const _Locate();
-}
-
-class _MoveCamera extends MapAction {
-  final NaverMapCamera camera;
-
-  const _MoveCamera(this.camera);
-}
-
-class _OpenSettings extends MapAction {
-  const _OpenSettings();
-}
-
-class _Consume extends MapAction {
-  const _Consume();
 }

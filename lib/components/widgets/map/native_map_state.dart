@@ -27,12 +27,7 @@ class _NativeMapState extends State<NativeMap> {
     final isChangePoint = widget.onStopCamera == null &&
         current.userLocation == null &&
         !listEquals(_points(old.markers), _points(current.markers));
-    final isCameraChanged = isChangePoint ||
-        old.userLocation != current.userLocation ||
-        old.cameraLocation != current.cameraLocation ||
-        old.zoom != current.zoom ||
-        old.isLoaded != current.isLoaded ||
-        old.cameraRequestId != current.cameraRequestId;
+    final isCameraChanged = isChangePoint || old.cameraRequest != current.cameraRequest;
 
     if (isChangeMarkers) { _updateMarkers(); }
     if (old.userLocation != current.userLocation) { _showUserLocation(); }
