@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/components/components.dart';
-import 'package:vine_butler/core/shared/app_manager.dart';
+import 'package:vine_butler/core/shared/app_state.dart';
 import 'package:vine_butler/features/map/viewmodel/map_vm.dart';
 import 'package:vine_butler/features/map/presentation/view_state/map_view_state.dart';
 import 'package:vine_butler/features/map/presentation/screens/map_content.dart';
@@ -62,16 +62,17 @@ class MapScreen extends ConsumerWidget {
 
   /// 데스크톱 지도 화면 (매물을 선택하면 오른쪽에 상세 정보가 열림)
   Widget _desktopScreen(String? selectedId, Widget map) {
-    return ValueListenableBuilder<double>(
-      valueListenable: AppManager.shared.windowSideWidth,
-      builder: (context, sideWidth, _) => DesktopSplitView(
+    final side = selectedId == null ? const SizedBox.shrink() : MapDetailSide(id: selectedId);
+
+    return Consumer(
+      builder: (_, appStateRef, _) => DesktopSplitView(
         viewState: DesktopSplitViewState(
-          sideWidth: sideWidth,
+          sideWidth: appStateRef.watch(appStateProvider.select((state) => state.windowSideWidth)),
           type: selectedId != null ? DesktopSplitType.two : DesktopSplitType.one,
         ),
-        onResize: (width) => AppManager.shared.windowSideWidth.value = width,
-        onResizeEnd: AppManager.shared.saveWindowSideWidth,
-        side: selectedId == null ? const SizedBox.shrink() : MapDetailSide(id: selectedId),
+        onResize: (width) => appStateRef.read(appStateProvider.notifier).action(AppStateAction.windowSideWidth(width)),
+        onResizeEnd: () => appStateRef.read(appStateProvider.notifier).action(const AppStateAction.saveWindowSideWidth()),
+        side: side,
         content: map,
       ),
     );

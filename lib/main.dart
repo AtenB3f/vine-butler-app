@@ -13,6 +13,7 @@ import 'package:vine_butler/core/di/providers.dart';
 import 'package:vine_butler/core/network/api_env.dart';
 import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/core/shared/app_manager.dart';
+import 'package:vine_butler/core/shared/app_state.dart';
 import 'package:vine_butler/features/property_list/viewmodel/property_list_vm.dart';
 import 'package:vine_butler/features/splash/presentation/screens/launch_screen.dart';
 import 'package:vine_butler/shared/utils/config.dart';
@@ -38,9 +39,12 @@ Future<void> main(List<String> args) async {
   final supportDirectory = await getApplicationSupportDirectory();
   final imageDirectory = Directory('${supportDirectory.path}${Platform.pathSeparator}property_images');
 
-  final container = ProviderContainer(overrides: [imageDirectoryProvider.overrideWithValue(imageDirectory)]);
-
-  await AppManager.shared.loadSettings(container.read(appSettingsRepositoryProvider));
+  final baseContainer = ProviderContainer(overrides: [imageDirectoryProvider.overrideWithValue(imageDirectory)]);
+  final windowSideWidth = await baseContainer.read(appSettingsRepositoryProvider).windowSideWidth();
+  final container = ProviderContainer(
+    parent: baseContainer,
+    overrides: [initialAppStateProvider.overrideWithValue(AppState(windowSideWidth: windowSideWidth ?? AppState.minWindowSideWidth))],
+  );
 
   if (Platform.isIOS || Platform.isAndroid) { LaunchScreen.hold(); }
 
