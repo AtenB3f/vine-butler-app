@@ -6,7 +6,7 @@ import 'dart:io';
 /// - `JUSO_CONFM_KEY`: 도로명주소 API 승인키
 /// - `NAVER_MAPS_CLIENT_ID`: 네이버 지도·Geocoding 클라이언트 ID
 /// - `NAVER_MAPS_CLIENT_SECRET`: 네이버 Geocoding 클라이언트 시크릿
-const requiredKeys = ['JUSO_CONFM_KEY', 'NAVER_MAPS_CLIENT_ID', 'NAVER_MAPS_CLIENT_SECRET'];
+const requiredKeys = ['JUSO_CONFM_KEY', 'NAVER_MAPS_CLIENT_ID', 'NAVER_MAPS_CLIENT_SECRET', 'SUPPORT_EMAIL'];
 
 /// 릴리즈 빌드에 들어가면 안 되는 키 (앱 바이너리에서 추출될 수 있는 개발용 키)
 ///

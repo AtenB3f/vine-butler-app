@@ -9,6 +9,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:vine_butler/core/di/providers.dart';
 import 'package:vine_butler/domain/exception/api_exception.dart';
 import 'package:vine_butler/domain/exception/permission_denied_exception.dart';
+import 'package:vine_butler/domain/usecase/blog_usecase.dart';
+import 'package:vine_butler/domain/usecase/property_usecase.dart';
 import 'package:vine_butler/features/property_write/presentation/view_state/property_write_view_state.dart';
 import 'package:vine_butler/shared/utils/utils.dart';
 
@@ -57,6 +59,9 @@ class _ClearCopy extends PropertyWriteAction {
 }
 
 class PropertyWriteVM extends Notifier<PropertyWriteViewState> {
+  late final PropertyUseCase _propertyUseCase = ref.read(propertyUseCaseProvider);
+  late final BlogUseCase _blogUseCase = ref.read(blogUseCaseProvider);
+
   PropertyWriteVM(this.args);
 
   final PropertyWriteArgs args;
@@ -105,7 +110,7 @@ class PropertyWriteVM extends Notifier<PropertyWriteViewState> {
   /// 저장된 포스트 표시 (매물이 수정된 뒤 쓴 글이어도 그대로 표시)
   Future<void> _loadSaved() async {
     try {
-      final property = await ref.read(propertyUseCaseProvider).get(id);
+      final property = await _propertyUseCase.get(id);
       final post = property?.blogPost;
 
       if (!ref.mounted) { return; }
@@ -126,8 +131,7 @@ class PropertyWriteVM extends Notifier<PropertyWriteViewState> {
 
   Future<void> _write() async {
     try {
-      final blogUseCase = ref.read(blogUseCaseProvider);
-      final post = await blogUseCase.fetch(id) ?? await blogUseCase.write(id);
+      final post = await _blogUseCase.fetch(id) ?? await _blogUseCase.write(id);
 
       if (!ref.mounted) { return; }
       if (post == null) {
@@ -159,7 +163,7 @@ class PropertyWriteVM extends Notifier<PropertyWriteViewState> {
   Future<List<String>> _imagePaths() async {
     // CLOVA Studio HCX-005 요청당 이미지 최대 개수
     const maxImageCount = 5;
-    final property = await ref.read(propertyUseCaseProvider).get(id);
+    final property = await _propertyUseCase.get(id);
     final images = [...?property?.images]..sort((a, b) => a.order.compareTo(b.order));
     final imageStorage = ref.read(imageStorageProvider);
 

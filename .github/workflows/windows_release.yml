@@ -36,12 +36,14 @@ jobs:
           JUSO_CONFM_KEY: ${{ secrets.JUSO_CONFM_KEY }}
           NAVER_MAPS_CLIENT_ID: ${{ secrets.NAVER_MAPS_CLIENT_ID }}
           NAVER_MAPS_CLIENT_SECRET: ${{ secrets.NAVER_MAPS_CLIENT_SECRET }}
+          SUPPORT_EMAIL: ${{ secrets.SUPPORT_EMAIL }}
           WINDOWS_UPDATE_URL: ${{ secrets.WINDOWS_UPDATE_URL }}
         run: |
           [ordered]@{
             JUSO_CONFM_KEY = $env:JUSO_CONFM_KEY
             NAVER_MAPS_CLIENT_ID = $env:NAVER_MAPS_CLIENT_ID
             NAVER_MAPS_CLIENT_SECRET = $env:NAVER_MAPS_CLIENT_SECRET
+            SUPPORT_EMAIL = $env:SUPPORT_EMAIL
             WINDOWS_UPDATE_URL = $env:WINDOWS_UPDATE_URL
           } | ConvertTo-Json | Set-Content -Path env.json -Encoding utf8NoBOM
 
