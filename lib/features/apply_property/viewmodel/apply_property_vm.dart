@@ -10,11 +10,9 @@ sealed class ApplyPropertyAction {
   const ApplyPropertyAction();
 
   const factory ApplyPropertyAction.navigate([String? path]) = _Navigate;
-  const factory ApplyPropertyAction.selectTransactionType(PropertyTransactionType type) = _SelectTransactionType;
-  const factory ApplyPropertyAction.selectPropertyType(PropertyTypeFilterOption option) = _SelectPropertyType;
-  const factory ApplyPropertyAction.changePrice(double price) = _ChangePrice;
-  const factory ApplyPropertyAction.changeMonthlyRent(double monthlyRent) = _ChangeMonthlyRent;
-  const factory ApplyPropertyAction.changeMaintenanceCost(double maintenanceCost) = _ChangeMaintenanceCost;
+  const factory ApplyPropertyAction.transactionType(PropertyTransactionType type) = _TransactionType;
+  const factory ApplyPropertyAction.propertyType(PropertyTypeFilterOption option) = _PropertyType;
+  const factory ApplyPropertyAction.price(ApplyPropertyPriceField field, [double price]) = _Price;
   const factory ApplyPropertyAction.edit(ApplyPropertyPriceField? field) = _Edit;
   const factory ApplyPropertyAction.next() = _Next;
   const factory ApplyPropertyAction.confirm() = _Confirm;
@@ -26,34 +24,23 @@ class _Navigate extends ApplyPropertyAction {
   const _Navigate([this.path]);
 }
 
-class _SelectTransactionType extends ApplyPropertyAction {
+class _TransactionType extends ApplyPropertyAction {
   final PropertyTransactionType type;
 
-  const _SelectTransactionType(this.type);
+  const _TransactionType(this.type);
 }
 
-class _SelectPropertyType extends ApplyPropertyAction {
+class _PropertyType extends ApplyPropertyAction {
   final PropertyTypeFilterOption option;
 
-  const _SelectPropertyType(this.option);
+  const _PropertyType(this.option);
 }
 
-class _ChangePrice extends ApplyPropertyAction {
+class _Price extends ApplyPropertyAction {
+  final ApplyPropertyPriceField field;
   final double price;
 
-  const _ChangePrice(this.price);
-}
-
-class _ChangeMonthlyRent extends ApplyPropertyAction {
-  final double monthlyRent;
-
-  const _ChangeMonthlyRent(this.monthlyRent);
-}
-
-class _ChangeMaintenanceCost extends ApplyPropertyAction {
-  final double maintenanceCost;
-
-  const _ChangeMaintenanceCost(this.maintenanceCost);
+  const _Price(this.field, [this.price = 0]);
 }
 
 class _Edit extends ApplyPropertyAction {
@@ -98,7 +85,7 @@ class ApplyPropertyVM extends Notifier<ApplyPropertyViewState> {
       case _Navigate(:final path):
         _navigate(path);
 
-      case _SelectTransactionType(:final type):
+      case _TransactionType(:final type):
         final selected = state.copyWith(
           transactionType: () => state.transactionType == type ? null : type,
         );
@@ -107,19 +94,17 @@ class ApplyPropertyVM extends Notifier<ApplyPropertyViewState> {
 
         state = isEditingHiddenField ? selected.copyWith(editingField: () => null) : selected;
 
-      case _SelectPropertyType(:final option):
+      case _PropertyType(:final option):
         state = state.copyWith(
           propertyType: () => state.propertyType == option ? null : option,
         );
 
-      case _ChangePrice(:final price):
-        state = state.copyWith(price: price);
-
-      case _ChangeMonthlyRent(:final monthlyRent):
-        state = state.copyWith(monthlyRent: monthlyRent);
-
-      case _ChangeMaintenanceCost(:final maintenanceCost):
-        state = state.copyWith(maintenanceCost: maintenanceCost);
+      case _Price(:final field, :final price):
+        state = switch (field) {
+          ApplyPropertyPriceField.price => state.copyWith(price: price),
+          ApplyPropertyPriceField.monthlyRent => state.copyWith(monthlyRent: price),
+          ApplyPropertyPriceField.maintenanceCost => state.copyWith(maintenanceCost: price),
+        };
 
       case _Edit(:final field):
         state = state.copyWith(editingField: () => field);

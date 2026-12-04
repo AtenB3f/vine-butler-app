@@ -17,20 +17,10 @@ class ApplyPropertyContent extends ConsumerStatefulWidget {
 
     if (field == null) { return null; }
 
-    final amount = switch (field) {
-      ApplyPropertyPriceField.price => state.price,
-      ApplyPropertyPriceField.monthlyRent => state.monthlyRent,
-      ApplyPropertyPriceField.maintenanceCost => state.maintenanceCost,
-    };
-
     return PriceKeypad(
       key: ValueKey(field),
-      viewState: PriceKeypadViewState(value: amount.toInt()),
-      onChanged: (value) => viewModel.action(switch (field) {
-        ApplyPropertyPriceField.price => ApplyPropertyAction.changePrice(value.toDouble()),
-        ApplyPropertyPriceField.monthlyRent => ApplyPropertyAction.changeMonthlyRent(value.toDouble()),
-        ApplyPropertyPriceField.maintenanceCost => ApplyPropertyAction.changeMaintenanceCost(value.toDouble()),
-      }),
+      viewState: PriceKeypadViewState(value: state.amount(field).toInt()),
+      onChanged: (value) => viewModel.action(ApplyPropertyAction.price(field, value.toDouble())),
       onConfirm: () => viewModel.action(const ApplyPropertyAction.next()),
     );
   }

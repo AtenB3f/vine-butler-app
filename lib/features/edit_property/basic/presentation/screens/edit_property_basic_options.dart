@@ -53,7 +53,7 @@ class _EditPropertyBasicOptionsState extends ConsumerState<EditPropertyBasicOpti
                 trueText: '융자 있음',
                 falseText: '융자 없음',
                 value: state.hasLoan,
-                onSelect: (value) => _viewModel.action(EditPropertyBasicAction.selectLoan(value)),
+                onSelect: (value) => _viewModel.action(EditPropertyBasicAction.loan(value)),
               ),
             ),
             _group(
@@ -62,7 +62,7 @@ class _EditPropertyBasicOptionsState extends ConsumerState<EditPropertyBasicOpti
                 trueText: '주차 가능',
                 falseText: '주차 불가능',
                 value: state.isParkingAvailable,
-                onSelect: (value) => _viewModel.action(EditPropertyBasicAction.selectParking(value)),
+                onSelect: (value) => _viewModel.action(EditPropertyBasicAction.parking(value)),
               ),
             ),
             _group(
@@ -71,7 +71,7 @@ class _EditPropertyBasicOptionsState extends ConsumerState<EditPropertyBasicOpti
                 trueText: '가입 가능',
                 falseText: '가입 불가능',
                 value: state.isSuretyInsuranceAvailable,
-                onSelect: (value) => _viewModel.action(EditPropertyBasicAction.selectSuretyInsurance(value)),
+                onSelect: (value) => _viewModel.action(EditPropertyBasicAction.suretyInsurance(value)),
               ),
             ),
           ],
@@ -86,7 +86,7 @@ class _EditPropertyBasicOptionsState extends ConsumerState<EditPropertyBasicOpti
             placeholder: '추가 정보를 입력하세요.',
           ),
           controller: _memoController,
-          onChange: (memo) => _viewModel.action(EditPropertyBasicAction.changeMemo(memo)),
+          onChange: (memo) => _viewModel.action(EditPropertyBasicAction.memo(memo)),
           onFocus: (isFocus) => widget.onFocus(_memoKey, isFocus),
         ),
       ],
@@ -115,7 +115,7 @@ class _EditPropertyBasicOptionsState extends ConsumerState<EditPropertyBasicOpti
       lastDate: DateTime(today.year + 5, today.month, today.day),
     );
 
-    if (date != null) { _viewModel.action(EditPropertyBasicAction.changeMoveInDate(date)); }
+    if (date != null) { _viewModel.action(EditPropertyBasicAction.moveInDate(date)); }
   }
 
   Widget _moveInDate(EditPropertyBasicViewState state) {
@@ -146,7 +146,7 @@ class _EditPropertyBasicOptionsState extends ConsumerState<EditPropertyBasicOpti
             status: state.isFlexibleMoveInDate ? AppToggleCheckStatus.on : AppToggleCheckStatus.off,
             text: '협의 가능',
           ),
-          onTap: () => _viewModel.action(const EditPropertyBasicAction.toggleFlexibleMoveInDate()),
+          onTap: () => _viewModel.action(const EditPropertyBasicAction.flexibleMoveInDate()),
         ),
       ],
     );
@@ -189,7 +189,7 @@ class _EditPropertyBasicOptionsState extends ConsumerState<EditPropertyBasicOpti
           _chip(
             text: '$count개',
             isSelected: state.roomCount == count,
-            onTap: () => _viewModel.action(EditPropertyBasicAction.selectRoomCount(count)),
+            onTap: () => _viewModel.action(EditPropertyBasicAction.roomCount(count)),
           ),
       ],
     );
@@ -204,7 +204,7 @@ class _EditPropertyBasicOptionsState extends ConsumerState<EditPropertyBasicOpti
           _chip(
             text: option,
             isSelected: state.furnitureOptions.contains(option),
-            onTap: () => _viewModel.action(EditPropertyBasicAction.toggleFurniture(option)),
+            onTap: () => _viewModel.action(EditPropertyBasicAction.furniture(option)),
           ),
       ],
     );

@@ -125,6 +125,14 @@ class EditPropertyBasicViewState {
 
   bool get isMonthlyRentVisible => transactionType == PropertyTransactionType.rent;
 
+  double amount(EditPropertyPriceField field) {
+    return switch (field) {
+      EditPropertyPriceField.price => price,
+      EditPropertyPriceField.monthlyRent => monthlyRent,
+      EditPropertyPriceField.maintenanceCost => maintenanceCost,
+    };
+  }
+
   EditPropertyPriceField? get nextField {
     switch (editingField) {
       case EditPropertyPriceField.price:

@@ -14,7 +14,7 @@ void main() {
   setUp(() {
     container = ProviderContainer();
     container.listen(applyPropertyVMProvider, (_, _) {});
-    action(const ApplyPropertyAction.selectTransactionType(PropertyTransactionType.rent));
+    action(const ApplyPropertyAction.transactionType(PropertyTransactionType.rent));
   });
 
   tearDown(() => container.dispose());
@@ -26,9 +26,9 @@ void main() {
   });
 
   test('입력한 금액·월세·관리비를 그대로 둔다', () {
-    action(const ApplyPropertyAction.changePrice(123456789));
-    action(const ApplyPropertyAction.changeMonthlyRent(555555));
-    action(const ApplyPropertyAction.changeMaintenanceCost(70000));
+    action(const ApplyPropertyAction.price(ApplyPropertyPriceField.price, 123456789));
+    action(const ApplyPropertyAction.price(ApplyPropertyPriceField.monthlyRent, 555555));
+    action(const ApplyPropertyAction.price(ApplyPropertyPriceField.maintenanceCost, 70000));
 
     expect(state().price, 123456789);
     expect(state().monthlyRent, 555555);
@@ -36,11 +36,11 @@ void main() {
   });
 
   test('거래 유형을 바꿔도 입력한 금액·월세·관리비를 유지한다', () {
-    action(const ApplyPropertyAction.changePrice(50000000));
-    action(const ApplyPropertyAction.changeMonthlyRent(500000));
-    action(const ApplyPropertyAction.changeMaintenanceCost(150000));
+    action(const ApplyPropertyAction.price(ApplyPropertyPriceField.price, 50000000));
+    action(const ApplyPropertyAction.price(ApplyPropertyPriceField.monthlyRent, 500000));
+    action(const ApplyPropertyAction.price(ApplyPropertyPriceField.maintenanceCost, 150000));
 
-    action(const ApplyPropertyAction.selectTransactionType(PropertyTransactionType.buy));
+    action(const ApplyPropertyAction.transactionType(PropertyTransactionType.buy));
 
     expect(state().price, 50000000);
     expect(state().monthlyRent, 500000);
@@ -49,8 +49,8 @@ void main() {
 
   group('다음 버튼', () {
     test('금액이 0원이면 완료가 아니고 다음으로 가지 않는다', () {
-      action(const ApplyPropertyAction.selectPropertyType(PropertyTypeFilterOption.villa));
-      action(const ApplyPropertyAction.changeMonthlyRent(500000));
+      action(const ApplyPropertyAction.propertyType(PropertyTypeFilterOption.villa));
+      action(const ApplyPropertyAction.price(ApplyPropertyPriceField.monthlyRent, 500000));
 
       action(const ApplyPropertyAction.confirm());
 
@@ -59,20 +59,20 @@ void main() {
     });
 
     test('월세 거래는 금액과 월세가 모두 있어야 완료다', () {
-      action(const ApplyPropertyAction.selectPropertyType(PropertyTypeFilterOption.villa));
-      action(const ApplyPropertyAction.changePrice(10000000));
+      action(const ApplyPropertyAction.propertyType(PropertyTypeFilterOption.villa));
+      action(const ApplyPropertyAction.price(ApplyPropertyPriceField.price, 10000000));
 
       expect(state().isCompleted, isFalse);
 
-      action(const ApplyPropertyAction.changeMonthlyRent(500000));
+      action(const ApplyPropertyAction.price(ApplyPropertyPriceField.monthlyRent, 500000));
 
       expect(state().isCompleted, isTrue);
     });
 
     test('매매·전세는 월세가 0원이어도 금액만 있으면 완료다', () {
-      action(const ApplyPropertyAction.selectTransactionType(PropertyTransactionType.buy));
-      action(const ApplyPropertyAction.selectPropertyType(PropertyTypeFilterOption.villa));
-      action(const ApplyPropertyAction.changePrice(300000000));
+      action(const ApplyPropertyAction.transactionType(PropertyTransactionType.buy));
+      action(const ApplyPropertyAction.propertyType(PropertyTypeFilterOption.villa));
+      action(const ApplyPropertyAction.price(ApplyPropertyPriceField.price, 300000000));
 
       expect(state().isCompleted, isTrue);
     });
@@ -96,7 +96,7 @@ void main() {
     });
 
     test('월세 거래가 아니면 금액 다음에 관리비로 넘어간다', () {
-      action(const ApplyPropertyAction.selectTransactionType(PropertyTransactionType.buy));
+      action(const ApplyPropertyAction.transactionType(PropertyTransactionType.buy));
       action(const ApplyPropertyAction.edit(ApplyPropertyPriceField.price));
 
       action(const ApplyPropertyAction.next());
@@ -107,7 +107,7 @@ void main() {
     test('월세 입력 중에 월세가 없는 거래로 바꾸면 입력을 닫는다', () {
       action(const ApplyPropertyAction.edit(ApplyPropertyPriceField.monthlyRent));
 
-      action(const ApplyPropertyAction.selectTransactionType(PropertyTransactionType.buy));
+      action(const ApplyPropertyAction.transactionType(PropertyTransactionType.buy));
 
       expect(state().editingField, isNull);
     });
@@ -118,8 +118,8 @@ void main() {
     final subscription = fresh.listen(applyPropertyVMProvider, (_, _) {});
 
     fresh.read(applyPropertyVMProvider.notifier)
-      ..action(const ApplyPropertyAction.selectTransactionType(PropertyTransactionType.buy))
-      ..action(const ApplyPropertyAction.changePrice(300000000));
+      ..action(const ApplyPropertyAction.transactionType(PropertyTransactionType.buy))
+      ..action(const ApplyPropertyAction.price(ApplyPropertyPriceField.price, 300000000));
     subscription.close();
     await Future<void>.delayed(Duration.zero);
 

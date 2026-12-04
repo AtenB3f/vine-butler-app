@@ -95,7 +95,7 @@ class _EditPropertyBasicDealState extends ConsumerState<EditPropertyBasicDeal> {
               type: state.transactionType == type ? type.buttonType : OutlineButtonType.gray,
               size: BoxButtonSize.large,
               text: type.label,
-              onTap: () => _viewModel.action(EditPropertyBasicAction.selectTransactionType(type)),
+              onTap: () => _viewModel.action(EditPropertyBasicAction.transactionType(type)),
             ),
           ),
       ],
@@ -111,24 +111,18 @@ class _EditPropertyBasicDealState extends ConsumerState<EditPropertyBasicDeal> {
           state: state,
           field: EditPropertyPriceField.price,
           title: state.priceLabel,
-          amount: state.price,
-          onClear: () => _viewModel.action(const EditPropertyBasicAction.changePrice(0)),
         ),
         if (state.isMonthlyRentVisible)
           _amountField(
             state: state,
             field: EditPropertyPriceField.monthlyRent,
             title: '월세',
-            amount: state.monthlyRent,
-            onClear: () => _viewModel.action(const EditPropertyBasicAction.changeMonthlyRent(0)),
           ),
         _amountField(
           state: state,
           field: EditPropertyPriceField.maintenanceCost,
           title: '관리비',
-          amount: state.maintenanceCost,
           zeroText: '관리비 없음',
-          onClear: () => _viewModel.action(const EditPropertyBasicAction.changeMaintenanceCost(0)),
         ),
       ],
     );
@@ -138,11 +132,10 @@ class _EditPropertyBasicDealState extends ConsumerState<EditPropertyBasicDeal> {
     required EditPropertyBasicViewState state,
     required EditPropertyPriceField field,
     required String title,
-    required double amount,
-    required VoidCallback onClear,
     String? zeroText,
   }) {
     final focusNode = _focusNodes[field]!;
+    final amount = state.amount(field);
 
     return Column(
       key: _fieldKeys[field],
@@ -159,7 +152,7 @@ class _EditPropertyBasicDealState extends ConsumerState<EditPropertyBasicDeal> {
               isFocused: state.editingField == field,
             ),
             onTap: focusNode.requestFocus,
-            onClear: onClear,
+            onClear: () => _viewModel.action(EditPropertyBasicAction.price(field)),
           ),
         ),
       ],

@@ -30,7 +30,7 @@ class ApplyPropertyBuilding extends ConsumerWidget {
                         type: state.propertyType == option ? FillButtonType.light : FillButtonType.gray,
                         size: BoxButtonSize.medium,
                         text: option.label,
-                        onTap: () => viewModel.action(ApplyPropertyAction.selectPropertyType(option)),
+                        onTap: () => viewModel.action(ApplyPropertyAction.propertyType(option)),
                       ),
                     ),
                 ],

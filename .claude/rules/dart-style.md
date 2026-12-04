@@ -14,9 +14,13 @@ paths:
 - 상수: `camelCase` (Dart 관례 따름, `SCREAMING_SNAKE` 사용 안 함)
 - bool 변수·필드·getter: `is~`로 통일 (`can~`·`has~`·`should~` 대신)
   - 예: `canResize` → `isResizable`, `isVisible`, `isCompleted`
-- VM Action factory 이름: 간결한 동사원형, 필요하면 동사원형 + 명사
-  - 예: `search`, `select`, `next`, `reset` / `changePrice`, `selectTransactionType`, `togglePropertyType`
-  - 명사형·진행형 금지 (`filtering` → `filter`)
+- VM Action factory 이름
+  - 동작: 간결한 동사원형, 필요하면 동사원형 + 명사
+    - 예: `search`, `select`, `next`, `reset`, `addImages`
+    - 명사형·진행형 금지 (`filtering` → `filter`)
+  - ViewState 값 하나를 바꾸는 Action: 바꾸는 값 이름만 쓰고 `select`·`change`·`toggle` 접두어를 붙이지 않음
+    - 예: `changePrice` → `price`, `selectTransactionType` → `transactionType`, `toggleFurniture` → `furniture`
+    - private 하위 클래스도 같게 씀 (`_Price`, `_TransactionType`)
   - Action 구조(sealed·private 하위 클래스·factory)는 `.claude/rules/ui-patterns.md` 4장
 
 ## 상수·변수 위치
@@ -55,7 +59,7 @@ return ...;
 
 ```dart
 switch (action) {
-  case _ToggleFurniture(:final option):
+  case _Furniture(:final option):
     final options = {...state.furnitureOptions};
 
     if (!options.remove(option)) { options.add(option); }

@@ -30,6 +30,14 @@ class ApplyPropertyViewState {
 
   bool get isMonthlyRentVisible => transactionType == PropertyTransactionType.rent;
 
+  double amount(ApplyPropertyPriceField field) {
+    return switch (field) {
+      ApplyPropertyPriceField.price => price,
+      ApplyPropertyPriceField.monthlyRent => monthlyRent,
+      ApplyPropertyPriceField.maintenanceCost => maintenanceCost,
+    };
+  }
+
   ApplyPropertyPriceField? get nextField {
     switch (editingField) {
       case ApplyPropertyPriceField.price:

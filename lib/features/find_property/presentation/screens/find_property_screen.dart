@@ -92,7 +92,7 @@ class _FindPropertyScreenState extends ConsumerState<FindPropertyScreen> {
     return PriceKeypad(
       key: const ValueKey(FindPropertyPriceField.price),
       viewState: PriceKeypadViewState(value: state.price.toInt()),
-      onChanged: (value) => viewModel.action(FindPropertyAction.changePrice(value.toDouble())),
+      onChanged: (value) => viewModel.action(FindPropertyAction.price(FindPropertyPriceField.price, value.toDouble())),
       onConfirm: () => viewModel.action(const FindPropertyAction.next()),
     );
   }

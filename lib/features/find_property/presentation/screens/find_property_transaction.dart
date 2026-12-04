@@ -26,7 +26,7 @@ class FindPropertyTransaction extends ConsumerWidget {
                   type: transactionType == type ? type.buttonType : OutlineButtonType.gray,
                   size: BoxButtonSize.large,
                   text: type.label,
-                  onTap: () => viewModel.action(FindPropertyAction.selectTransactionType(type)),
+                  onTap: () => viewModel.action(FindPropertyAction.transactionType(type)),
                 ),
               ),
           ],
