@@ -8,6 +8,7 @@ import 'package:vine_butler/domain/property_type.dart';
 import 'package:vine_butler/features/apply_property/address/viewmodel/apply_property_address_vm.dart';
 import 'package:vine_butler/features/apply_property/extra/viewmodel/apply_property_extra_vm.dart';
 import 'package:vine_butler/features/apply_property/owner/viewmodel/apply_property_owner_vm.dart';
+import 'package:vine_butler/features/apply_property/presentation/view_state/apply_property_view_state.dart';
 import 'package:vine_butler/features/apply_property/viewmodel/apply_property_vm.dart';
 import 'package:vine_butler/features/apply_property/address/presentation/view_state/apply_property_address_view_state.dart';
 import 'package:vine_butler/features/property_filter/presentation/view_state/property_filter_view_state.dart';
@@ -28,11 +29,11 @@ void main() {
     final address = container.read(applyPropertyAddressVMProvider.notifier);
     final owner = container.read(applyPropertyOwnerVMProvider.notifier);
 
-    type.action(const ApplyPropertyAction.selectTransactionType(PropertyTransactionType.rent));
-    type.action(const ApplyPropertyAction.selectPropertyType(PropertyTypeFilterOption.singleMulti));
-    type.action(const ApplyPropertyAction.changePrice(10000000));
-    type.action(const ApplyPropertyAction.changeMonthlyRent(500000));
-    type.action(const ApplyPropertyAction.changeMaintenanceCost(100000));
+    type.action(const ApplyPropertyAction.transactionType(PropertyTransactionType.rent));
+    type.action(const ApplyPropertyAction.propertyType(PropertyTypeFilterOption.singleMulti));
+    type.action(const ApplyPropertyAction.price(ApplyPropertyPriceField.price, 10000000));
+    type.action(const ApplyPropertyAction.price(ApplyPropertyPriceField.monthlyRent, 500000));
+    type.action(const ApplyPropertyAction.price(ApplyPropertyPriceField.maintenanceCost, 100000));
     address.action(ApplyPropertyAddressAction.select(AddressResultViewState.fromDomain(bundangCandidate)));
     await Future<void>.delayed(Duration.zero);
     address.action(const ApplyPropertyAddressAction.inputDetail(' 202호 '));
@@ -88,7 +89,7 @@ void main() {
 
   test('관리비 0원은 0으로 저장한다', () async {
     await fillRequired();
-    container.read(applyPropertyVMProvider.notifier).action(const ApplyPropertyAction.changeMaintenanceCost(0));
+    container.read(applyPropertyVMProvider.notifier).action(const ApplyPropertyAction.price(ApplyPropertyPriceField.maintenanceCost, 0));
 
     await save();
 
@@ -98,7 +99,7 @@ void main() {
   test('월세가 아니면 월세 금액을 저장하지 않는다', () async {
     await fillRequired();
     container.read(applyPropertyVMProvider.notifier)
-        .action(const ApplyPropertyAction.selectTransactionType(PropertyTransactionType.depositOnly));
+        .action(const ApplyPropertyAction.transactionType(PropertyTransactionType.depositOnly));
 
     await save();
 

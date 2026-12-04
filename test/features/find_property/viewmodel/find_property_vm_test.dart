@@ -31,9 +31,9 @@ void main() {
     container.read(propertyListVMProvider.notifier)
       ..action(const PropertyListAction.search('테헤란'))
       ..action(const PropertyListAction.togglePanel(true));
-    action(const FindPropertyAction.selectTransactionType(PropertyTransactionType.rent));
-    action(const FindPropertyAction.togglePropertyType(PropertyTypeFilterOption.villa));
-    action(const FindPropertyAction.changePrice(100000000));
+    action(const FindPropertyAction.transactionType(PropertyTransactionType.rent));
+    action(const FindPropertyAction.propertyType(PropertyTypeFilterOption.villa));
+    action(const FindPropertyAction.price(FindPropertyPriceField.price, 100000000));
 
     action(const FindPropertyAction.confirm());
 
@@ -55,8 +55,8 @@ void main() {
   });
 
   test('다음을 누르면 매물 탭으로 이동하고 찾기 화면을 초기화한다', () {
-    action(const FindPropertyAction.selectTransactionType(PropertyTransactionType.buy));
-    action(const FindPropertyAction.togglePropertyType(PropertyTypeFilterOption.apartment));
+    action(const FindPropertyAction.transactionType(PropertyTransactionType.buy));
+    action(const FindPropertyAction.propertyType(PropertyTypeFilterOption.apartment));
 
     action(const FindPropertyAction.confirm());
 
@@ -87,8 +87,8 @@ void main() {
   test('금액은 0원에서 시작하고 거래 유형을 바꿔도 입력한 금액을 유지한다', () {
     expect(state().price, 0);
 
-    action(const FindPropertyAction.changePrice(300000000));
-    action(const FindPropertyAction.selectTransactionType(PropertyTransactionType.buy));
+    action(const FindPropertyAction.price(FindPropertyPriceField.price, 300000000));
+    action(const FindPropertyAction.transactionType(PropertyTransactionType.buy));
 
     expect(state().price, 300000000);
   });

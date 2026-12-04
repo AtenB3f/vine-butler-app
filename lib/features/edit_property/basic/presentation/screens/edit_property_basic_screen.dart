@@ -99,20 +99,10 @@ class _EditPropertyBasicFormState extends ConsumerState<_EditPropertyBasicForm> 
 
   PriceKeypad _keypad(EditPropertyBasicViewState state, EditPropertyPriceField field) {
     final viewModel = ref.read(editPropertyBasicVMProvider(widget.id).notifier);
-    final amount = switch (field) {
-      EditPropertyPriceField.price => state.price,
-      EditPropertyPriceField.monthlyRent => state.monthlyRent,
-      EditPropertyPriceField.maintenanceCost => state.maintenanceCost,
-    };
-
     return PriceKeypad(
       key: ValueKey(field),
-      viewState: PriceKeypadViewState(value: amount.toInt()),
-      onChanged: (value) => viewModel.action(switch (field) {
-        EditPropertyPriceField.price => EditPropertyBasicAction.changePrice(value.toDouble()),
-        EditPropertyPriceField.monthlyRent => EditPropertyBasicAction.changeMonthlyRent(value.toDouble()),
-        EditPropertyPriceField.maintenanceCost => EditPropertyBasicAction.changeMaintenanceCost(value.toDouble()),
-      }),
+      viewState: PriceKeypadViewState(value: state.amount(field).toInt()),
+      onChanged: (value) => viewModel.action(EditPropertyBasicAction.price(field, value.toDouble())),
       onConfirm: () => viewModel.action(const EditPropertyBasicAction.next()),
     );
   }

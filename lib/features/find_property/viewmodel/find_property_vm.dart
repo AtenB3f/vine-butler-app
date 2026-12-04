@@ -11,9 +11,9 @@ sealed class FindPropertyAction {
   const FindPropertyAction();
 
   const factory FindPropertyAction.navigate([String? path]) = _Navigate;
-  const factory FindPropertyAction.selectTransactionType(PropertyTransactionType type) = _SelectTransactionType;
-  const factory FindPropertyAction.togglePropertyType(PropertyTypeFilterOption option) = _TogglePropertyType;
-  const factory FindPropertyAction.changePrice(double price) = _ChangePrice;
+  const factory FindPropertyAction.transactionType(PropertyTransactionType type) = _TransactionType;
+  const factory FindPropertyAction.propertyType(PropertyTypeFilterOption option) = _PropertyType;
+  const factory FindPropertyAction.price(FindPropertyPriceField field, [double price]) = _Price;
   const factory FindPropertyAction.edit(FindPropertyPriceField? field) = _Edit;
   const factory FindPropertyAction.next() = _Next;
   const factory FindPropertyAction.confirm() = _Confirm;
@@ -25,22 +25,23 @@ class _Navigate extends FindPropertyAction {
   const _Navigate([this.path]);
 }
 
-class _SelectTransactionType extends FindPropertyAction {
+class _TransactionType extends FindPropertyAction {
   final PropertyTransactionType type;
 
-  const _SelectTransactionType(this.type);
+  const _TransactionType(this.type);
 }
 
-class _TogglePropertyType extends FindPropertyAction {
+class _PropertyType extends FindPropertyAction {
   final PropertyTypeFilterOption option;
 
-  const _TogglePropertyType(this.option);
+  const _PropertyType(this.option);
 }
 
-class _ChangePrice extends FindPropertyAction {
+class _Price extends FindPropertyAction {
+  final FindPropertyPriceField field;
   final double price;
 
-  const _ChangePrice(this.price);
+  const _Price(this.field, [this.price = 0]);
 }
 
 class _Edit extends FindPropertyAction {
@@ -85,12 +86,12 @@ class FindPropertyVM extends Notifier<FindPropertyViewState> {
       case _Navigate(:final path):
         _navigate(path);
 
-      case _SelectTransactionType(:final type):
+      case _TransactionType(:final type):
         state = state.copyWith(
           transactionType: () => state.transactionType == type ? null : type,
         );
 
-      case _TogglePropertyType(:final option):
+      case _PropertyType(:final option):
         final isSelected = state.propertyTypes.containsAll(option.types);
 
         state = state.copyWith(
@@ -99,8 +100,10 @@ class FindPropertyVM extends Notifier<FindPropertyViewState> {
               : state.propertyTypes.union(option.types),
         );
 
-      case _ChangePrice(:final price):
-        state = state.copyWith(price: price);
+      case _Price(:final field, :final price):
+        state = switch (field) {
+          FindPropertyPriceField.price => state.copyWith(price: price),
+        };
 
       case _Edit(:final field):
         state = state.copyWith(editingField: () => field);

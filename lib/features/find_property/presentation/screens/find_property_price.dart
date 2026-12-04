@@ -31,7 +31,7 @@ class FindPropertyPrice extends ConsumerWidget {
               isFocused: state.editingField == FindPropertyPriceField.price,
             ),
             onTap: focusNode.requestFocus,
-            onClear: () => viewModel.action(const FindPropertyAction.changePrice(0)),
+            onClear: () => viewModel.action(const FindPropertyAction.price(FindPropertyPriceField.price)),
           ),
         ),
       ],

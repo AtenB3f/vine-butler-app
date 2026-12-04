@@ -114,18 +114,18 @@ void main() {
   test('거래 유형을 바꿀 때 금액이 새 범위 밖이면 중간값으로 바꾼다', () async {
     await load();
 
-    action(const EditPropertyBasicAction.selectTransactionType(PropertyTransactionType.buy));
+    action(const EditPropertyBasicAction.transactionType(PropertyTransactionType.buy));
 
     expect(state().price, state().midPrice);
   });
 
   test('바꾼 값으로 저장하고 저장 완료 이벤트를 보낸다', () async {
     await load();
-    action(const EditPropertyBasicAction.changeOwnerName(' 김철수 '));
-    action(const EditPropertyBasicAction.changeMaintenanceCost(0));
-    action(const EditPropertyBasicAction.selectLoan(true));
-    action(const EditPropertyBasicAction.toggleFurniture('세탁기'));
-    action(const EditPropertyBasicAction.changeMemo(' 새 메모 '));
+    action(const EditPropertyBasicAction.ownerName(' 김철수 '));
+    action(const EditPropertyBasicAction.price(EditPropertyPriceField.maintenanceCost, 0));
+    action(const EditPropertyBasicAction.loan(true));
+    action(const EditPropertyBasicAction.furniture('세탁기'));
+    action(const EditPropertyBasicAction.memo(' 새 메모 '));
 
     await save();
 
@@ -151,7 +151,7 @@ void main() {
     container.read(propertyDetailVMProvider('a').notifier).action(const PropertyDetailAction.toggleMap());
     statuses.clear();
     await load();
-    action(const EditPropertyBasicAction.changePrice(20000000));
+    action(const EditPropertyBasicAction.price(EditPropertyPriceField.price, 20000000));
 
     await save();
     await Future<void>.delayed(Duration.zero);
@@ -166,7 +166,7 @@ void main() {
 
   test('주소를 바로 저장하면 주소만 바뀐 매물을 저장하고 이후 저장에도 새 주소를 쓴다', () async {
     await load();
-    action(const EditPropertyBasicAction.changeMemo('저장 전 메모'));
+    action(const EditPropertyBasicAction.memo('저장 전 메모'));
     const newAddress = Address(
       zipCode: '13561',
       roadAddress: '경기도 성남시 분당구 불정로 6',
@@ -206,7 +206,7 @@ void main() {
 
   test('월세가 아니면 월세 금액을 저장하지 않는다', () async {
     await load();
-    action(const EditPropertyBasicAction.selectTransactionType(PropertyTransactionType.depositOnly));
+    action(const EditPropertyBasicAction.transactionType(PropertyTransactionType.depositOnly));
 
     await save();
 
@@ -215,7 +215,7 @@ void main() {
 
   test('임대인 이름이 비었거나 전화번호 형식이 틀리면 저장하지 않는다', () async {
     await load();
-    action(const EditPropertyBasicAction.changeOwnerPhone('010-1234'));
+    action(const EditPropertyBasicAction.ownerPhone('010-1234'));
 
     await save();
 
@@ -223,8 +223,8 @@ void main() {
     expect(state().event, EditPropertyEvent.invalidOwner);
 
     action(const EditPropertyBasicAction.consume());
-    action(const EditPropertyBasicAction.changeOwnerPhone('010-1234-5678'));
-    action(const EditPropertyBasicAction.changeOwnerName(' '));
+    action(const EditPropertyBasicAction.ownerPhone('010-1234-5678'));
+    action(const EditPropertyBasicAction.ownerName(' '));
 
     await save();
 
@@ -234,7 +234,7 @@ void main() {
 
   test('금액이 0원이거나 월세 거래인데 월세가 0원이면 저장하지 않는다', () async {
     await load();
-    action(const EditPropertyBasicAction.changePrice(0));
+    action(const EditPropertyBasicAction.price(EditPropertyPriceField.price, 0));
 
     await save();
 
@@ -242,8 +242,8 @@ void main() {
     expect(state().event, EditPropertyEvent.invalidPrice);
 
     action(const EditPropertyBasicAction.consume());
-    action(const EditPropertyBasicAction.changePrice(10000000));
-    action(const EditPropertyBasicAction.changeMonthlyRent(0));
+    action(const EditPropertyBasicAction.price(EditPropertyPriceField.price, 10000000));
+    action(const EditPropertyBasicAction.price(EditPropertyPriceField.monthlyRent, 0));
 
     await save();
 
@@ -317,7 +317,7 @@ void main() {
 
     expect(state().editingField, EditPropertyPriceField.monthlyRent);
 
-    action(const EditPropertyBasicAction.selectTransactionType(PropertyTransactionType.buy));
+    action(const EditPropertyBasicAction.transactionType(PropertyTransactionType.buy));
 
     expect(state().editingField, isNull);
 

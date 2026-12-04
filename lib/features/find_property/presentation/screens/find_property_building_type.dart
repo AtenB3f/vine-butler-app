@@ -38,7 +38,7 @@ class FindPropertyBuildingType extends ConsumerWidget {
                             : FillButtonType.gray,
                         size: BoxButtonSize.medium,
                         text: option.label,
-                        onTap: () => viewModel.action(FindPropertyAction.togglePropertyType(option)),
+                        onTap: () => viewModel.action(FindPropertyAction.propertyType(option)),
                       ),
                     ),
                 ],

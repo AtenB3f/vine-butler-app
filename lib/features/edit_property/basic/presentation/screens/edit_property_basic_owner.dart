@@ -54,7 +54,7 @@ class _EditPropertyBasicOwnerState extends ConsumerState<EditPropertyBasicOwner>
             placeholder: '이름을 입력하세요.',
           ),
           controller: _nameController,
-          onChange: (name) => _viewModel.action(EditPropertyBasicAction.changeOwnerName(name)),
+          onChange: (name) => _viewModel.action(EditPropertyBasicAction.ownerName(name)),
           onFocus: (isFocus) => widget.onFocus(_nameKey, isFocus),
         ),
         AppTextField(
@@ -67,7 +67,7 @@ class _EditPropertyBasicOwnerState extends ConsumerState<EditPropertyBasicOwner>
             errorText: '전화번호 형식이 올바르지 않습니다.',
           ),
           controller: _phoneController,
-          onChange: (phone) => _viewModel.action(EditPropertyBasicAction.changeOwnerPhone(phone)),
+          onChange: (phone) => _viewModel.action(EditPropertyBasicAction.ownerPhone(phone)),
           onFocus: (isFocus) => widget.onFocus(_phoneKey, isFocus),
         ),
       ],

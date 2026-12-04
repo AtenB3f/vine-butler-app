@@ -7,6 +7,7 @@ import 'package:vine_butler/domain/model/property_deal.dart';
 import 'package:vine_butler/domain/model/property_image.dart';
 import 'package:vine_butler/domain/repository/image_storage.dart';
 import 'package:vine_butler/domain/property_type.dart';
+import 'package:vine_butler/domain/usecase/property_usecase.dart';
 import 'package:vine_butler/features/edit_property/basic/presentation/view_state/edit_property_basic_view_state.dart';
 import 'package:vine_butler/features/property_detail/viewmodel/property_detail_vm.dart';
 
@@ -16,50 +17,37 @@ final editPropertyBasicVMProvider =
 sealed class EditPropertyBasicAction {
   const EditPropertyBasicAction();
 
-  const factory EditPropertyBasicAction.selectTransactionType(PropertyTransactionType type) = _SelectTransactionType;
-  const factory EditPropertyBasicAction.changePrice(double price) = _ChangePrice;
-  const factory EditPropertyBasicAction.changeMonthlyRent(double monthlyRent) = _ChangeMonthlyRent;
-  const factory EditPropertyBasicAction.changeMaintenanceCost(double maintenanceCost) = _ChangeMaintenanceCost;
+  const factory EditPropertyBasicAction.transactionType(PropertyTransactionType type) = _TransactionType;
+  const factory EditPropertyBasicAction.price(EditPropertyPriceField field, [double price]) = _Price;
   const factory EditPropertyBasicAction.edit(EditPropertyPriceField? field) = _Edit;
   const factory EditPropertyBasicAction.next() = _Next;
-  const factory EditPropertyBasicAction.changeOwnerName(String name) = _ChangeOwnerName;
-  const factory EditPropertyBasicAction.changeOwnerPhone(String phone) = _ChangeOwnerPhone;
-  const factory EditPropertyBasicAction.changeMoveInDate(DateTime date) = _ChangeMoveInDate;
-  const factory EditPropertyBasicAction.toggleFlexibleMoveInDate() = _ToggleFlexibleMoveInDate;
-  const factory EditPropertyBasicAction.selectLoan(bool hasLoan) = _SelectLoan;
-  const factory EditPropertyBasicAction.selectParking(bool isAvailable) = _SelectParking;
-  const factory EditPropertyBasicAction.selectSuretyInsurance(bool isAvailable) = _SelectSuretyInsurance;
-  const factory EditPropertyBasicAction.selectRoomCount(int count) = _SelectRoomCount;
-  const factory EditPropertyBasicAction.toggleFurniture(String option) = _ToggleFurniture;
-  const factory EditPropertyBasicAction.changeMemo(String memo) = _ChangeMemo;
+  const factory EditPropertyBasicAction.ownerName(String name) = _OwnerName;
+  const factory EditPropertyBasicAction.ownerPhone(String phone) = _OwnerPhone;
+  const factory EditPropertyBasicAction.moveInDate(DateTime date) = _MoveInDate;
+  const factory EditPropertyBasicAction.flexibleMoveInDate() = _FlexibleMoveInDate;
+  const factory EditPropertyBasicAction.loan(bool hasLoan) = _Loan;
+  const factory EditPropertyBasicAction.parking(bool isAvailable) = _Parking;
+  const factory EditPropertyBasicAction.suretyInsurance(bool isAvailable) = _SuretyInsurance;
+  const factory EditPropertyBasicAction.roomCount(int count) = _RoomCount;
+  const factory EditPropertyBasicAction.furniture(String option) = _Furniture;
+  const factory EditPropertyBasicAction.memo(String memo) = _Memo;
   const factory EditPropertyBasicAction.addImages(List<String> paths) = _AddImages;
   const factory EditPropertyBasicAction.removeImage(String id) = _RemoveImage;
   const factory EditPropertyBasicAction.save() = _Save;
   const factory EditPropertyBasicAction.consume() = _Consume;
 }
 
-class _SelectTransactionType extends EditPropertyBasicAction {
+class _TransactionType extends EditPropertyBasicAction {
   final PropertyTransactionType type;
 
-  const _SelectTransactionType(this.type);
+  const _TransactionType(this.type);
 }
 
-class _ChangePrice extends EditPropertyBasicAction {
+class _Price extends EditPropertyBasicAction {
+  final EditPropertyPriceField field;
   final double price;
 
-  const _ChangePrice(this.price);
-}
-
-class _ChangeMonthlyRent extends EditPropertyBasicAction {
-  final double monthlyRent;
-
-  const _ChangeMonthlyRent(this.monthlyRent);
-}
-
-class _ChangeMaintenanceCost extends EditPropertyBasicAction {
-  final double maintenanceCost;
-
-  const _ChangeMaintenanceCost(this.maintenanceCost);
+  const _Price(this.field, [this.price = 0]);
 }
 
 class _Edit extends EditPropertyBasicAction {
@@ -72,62 +60,62 @@ class _Next extends EditPropertyBasicAction {
   const _Next();
 }
 
-class _ChangeOwnerName extends EditPropertyBasicAction {
+class _OwnerName extends EditPropertyBasicAction {
   final String name;
 
-  const _ChangeOwnerName(this.name);
+  const _OwnerName(this.name);
 }
 
-class _ChangeOwnerPhone extends EditPropertyBasicAction {
+class _OwnerPhone extends EditPropertyBasicAction {
   final String phone;
 
-  const _ChangeOwnerPhone(this.phone);
+  const _OwnerPhone(this.phone);
 }
 
-class _ChangeMoveInDate extends EditPropertyBasicAction {
+class _MoveInDate extends EditPropertyBasicAction {
   final DateTime date;
 
-  const _ChangeMoveInDate(this.date);
+  const _MoveInDate(this.date);
 }
 
-class _ToggleFlexibleMoveInDate extends EditPropertyBasicAction {
-  const _ToggleFlexibleMoveInDate();
+class _FlexibleMoveInDate extends EditPropertyBasicAction {
+  const _FlexibleMoveInDate();
 }
 
-class _SelectLoan extends EditPropertyBasicAction {
+class _Loan extends EditPropertyBasicAction {
   final bool hasLoan;
 
-  const _SelectLoan(this.hasLoan);
+  const _Loan(this.hasLoan);
 }
 
-class _SelectParking extends EditPropertyBasicAction {
+class _Parking extends EditPropertyBasicAction {
   final bool isAvailable;
 
-  const _SelectParking(this.isAvailable);
+  const _Parking(this.isAvailable);
 }
 
-class _SelectSuretyInsurance extends EditPropertyBasicAction {
+class _SuretyInsurance extends EditPropertyBasicAction {
   final bool isAvailable;
 
-  const _SelectSuretyInsurance(this.isAvailable);
+  const _SuretyInsurance(this.isAvailable);
 }
 
-class _SelectRoomCount extends EditPropertyBasicAction {
+class _RoomCount extends EditPropertyBasicAction {
   final int count;
 
-  const _SelectRoomCount(this.count);
+  const _RoomCount(this.count);
 }
 
-class _ToggleFurniture extends EditPropertyBasicAction {
+class _Furniture extends EditPropertyBasicAction {
   final String option;
 
-  const _ToggleFurniture(this.option);
+  const _Furniture(this.option);
 }
 
-class _ChangeMemo extends EditPropertyBasicAction {
+class _Memo extends EditPropertyBasicAction {
   final String memo;
 
-  const _ChangeMemo(this.memo);
+  const _Memo(this.memo);
 }
 
 class _AddImages extends EditPropertyBasicAction {
@@ -153,6 +141,8 @@ class _Consume extends EditPropertyBasicAction {
 class EditPropertyBasicVM extends Notifier<EditPropertyBasicViewState> {
   EditPropertyBasicVM(this.id);
 
+  late final PropertyUseCase _propertyUseCase = ref.read(propertyUseCaseProvider);
+
   final String id;
   final Set<String> _addedFileNames = {};
   late ImageStorage _imageStorage;
@@ -167,7 +157,7 @@ class EditPropertyBasicVM extends Notifier<EditPropertyBasicViewState> {
 
   void action(EditPropertyBasicAction action) {
     switch (action) {
-      case _SelectTransactionType(:final type):
+      case _TransactionType(:final type):
         final selected = state.copyWith(transactionType: type);
         final isInRange = selected.price >= selected.minPrice && selected.price <= selected.maxPrice;
         final isEditingHiddenField = selected.editingField == EditPropertyPriceField.monthlyRent && !selected.isMonthlyRentVisible;
@@ -177,14 +167,12 @@ class EditPropertyBasicVM extends Notifier<EditPropertyBasicViewState> {
           editingField: isEditingHiddenField ? () => null : null,
         );
 
-      case _ChangePrice(:final price):
-        state = state.copyWith(price: price);
-
-      case _ChangeMonthlyRent(:final monthlyRent):
-        state = state.copyWith(monthlyRent: monthlyRent);
-
-      case _ChangeMaintenanceCost(:final maintenanceCost):
-        state = state.copyWith(maintenanceCost: maintenanceCost);
+      case _Price(:final field, :final price):
+        state = switch (field) {
+          EditPropertyPriceField.price => state.copyWith(price: price),
+          EditPropertyPriceField.monthlyRent => state.copyWith(monthlyRent: price),
+          EditPropertyPriceField.maintenanceCost => state.copyWith(maintenanceCost: price),
+        };
 
       case _Edit(:final field):
         state = state.copyWith(editingField: () => field);
@@ -192,43 +180,43 @@ class EditPropertyBasicVM extends Notifier<EditPropertyBasicViewState> {
       case _Next():
         state = state.copyWith(editingField: () => state.nextField);
 
-      case _ChangeOwnerName(:final name):
+      case _OwnerName(:final name):
         state = state.copyWith(ownerName: name);
 
-      case _ChangeOwnerPhone(:final phone):
+      case _OwnerPhone(:final phone):
         state = state.copyWith(ownerPhone: phone);
 
-      case _ChangeMoveInDate(:final date):
+      case _MoveInDate(:final date):
         final now = DateTime.now();
         final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
 
         state = state.copyWith(moveInDate: () => isToday ? null : date);
 
-      case _ToggleFlexibleMoveInDate():
+      case _FlexibleMoveInDate():
         state = state.copyWith(isFlexibleMoveInDate: !state.isFlexibleMoveInDate);
 
-      case _SelectLoan(:final hasLoan):
+      case _Loan(:final hasLoan):
         state = state.copyWith(hasLoan: () => state.hasLoan == hasLoan ? null : hasLoan);
 
-      case _SelectParking(:final isAvailable):
+      case _Parking(:final isAvailable):
         state = state.copyWith(isParkingAvailable: () => state.isParkingAvailable == isAvailable ? null : isAvailable);
 
-      case _SelectSuretyInsurance(:final isAvailable):
+      case _SuretyInsurance(:final isAvailable):
         state = state.copyWith(
           isSuretyInsuranceAvailable: () => state.isSuretyInsuranceAvailable == isAvailable ? null : isAvailable,
         );
 
-      case _SelectRoomCount(:final count):
+      case _RoomCount(:final count):
         state = state.copyWith(roomCount: () => state.roomCount == count ? null : count);
 
-      case _ToggleFurniture(:final option):
+      case _Furniture(:final option):
         final options = {...state.furnitureOptions};
 
         if (!options.remove(option)) { options.add(option); }
 
         state = state.copyWith(furnitureOptions: options);
 
-      case _ChangeMemo(:final memo):
+      case _Memo(:final memo):
         state = state.copyWith(memo: memo);
 
       case _AddImages(:final paths):
@@ -256,7 +244,7 @@ class EditPropertyBasicVM extends Notifier<EditPropertyBasicViewState> {
     final updated = property.copyWith(address: address);
 
     try {
-      await ref.read(propertyUseCaseProvider).update(updated);
+      await _propertyUseCase.update(updated);
     } catch (_) {
       return false;
     }
@@ -273,7 +261,7 @@ class EditPropertyBasicVM extends Notifier<EditPropertyBasicViewState> {
   }
 
   Future<void> _fetch() async {
-    final property = await ref.read(propertyUseCaseProvider).get(id);
+    final property = await _propertyUseCase.get(id);
 
     if (!ref.mounted) { return; }
 
@@ -299,7 +287,7 @@ class EditPropertyBasicVM extends Notifier<EditPropertyBasicViewState> {
     }
 
     try {
-      await ref.read(propertyUseCaseProvider).update(
+      await _propertyUseCase.update(
             property.copyWith(
               owner: Owner(name: state.ownerName.trim(), phone: state.ownerPhone),
               deal: PropertyDeal(

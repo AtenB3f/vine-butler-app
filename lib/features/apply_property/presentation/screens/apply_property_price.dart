@@ -22,26 +22,23 @@ class ApplyPropertyPrice extends ConsumerWidget {
       children: [
         _amountField(
           state: state,
+          viewModel: viewModel,
           field: ApplyPropertyPriceField.price,
           title: state.priceLabel,
-          amount: state.price,
-          onClear: () => viewModel.action(const ApplyPropertyAction.changePrice(0)),
         ),
         if (state.isMonthlyRentVisible)
           _amountField(
             state: state,
+            viewModel: viewModel,
             field: ApplyPropertyPriceField.monthlyRent,
             title: '월세',
-            amount: state.monthlyRent,
-            onClear: () => viewModel.action(const ApplyPropertyAction.changeMonthlyRent(0)),
           ),
         _amountField(
           state: state,
+          viewModel: viewModel,
           field: ApplyPropertyPriceField.maintenanceCost,
           title: '관리비',
-          amount: state.maintenanceCost,
           zeroText: '관리비 없음',
-          onClear: () => viewModel.action(const ApplyPropertyAction.changeMaintenanceCost(0)),
         ),
       ],
     );
@@ -49,13 +46,13 @@ class ApplyPropertyPrice extends ConsumerWidget {
 
   Widget _amountField({
     required ApplyPropertyViewState state,
+    required ApplyPropertyVM viewModel,
     required ApplyPropertyPriceField field,
     required String title,
-    required double amount,
-    required VoidCallback onClear,
     String? zeroText,
   }) {
     final focusNode = focusNodes[field]!;
+    final amount = state.amount(field);
 
     return Column(
       key: fieldKeys[field],
@@ -72,7 +69,7 @@ class ApplyPropertyPrice extends ConsumerWidget {
               isFocused: state.editingField == field,
             ),
             onTap: focusNode.requestFocus,
-            onClear: onClear,
+            onClear: () => viewModel.action(ApplyPropertyAction.price(field)),
           ),
         ),
       ],
