@@ -14,12 +14,15 @@
 
 ## worktree에서 빌드·실행
 - 원래 폴더에만 있는 gitignore 파일이 없어 빌드·실행이 안 될 수 있다. 빌드·실행 전에 확인한다
-  - `.vscode/`(`launch.json`의 `--dart-define-from-file=env.json`): AI가 원래 폴더에서 worktree로 복사한다
-  - `env.json`, 릴리스 서명 파일(`android/key.properties`, `key/`): 민감 파일이라 AI가 복사할 수 없으므로 사용자에게 아래처럼 실행할 명령을 `bash` 코드 블록으로 준다 (경로는 실제 폴더로 채움)
+  - `.vscode/`(`launch.json`의 `--dart-define-from-file=env.json`): worktree에서 세션이 시작될 때 SessionStart hook(`session_start.sh`)이 원래 폴더에서 복사한다. 세션 도중 만든 worktree처럼 hook이 지나간 뒤에 없으면 AI가 복사한다
+  - `env.json`, 릴리스 서명 파일(`android/key.properties`, `key/`): 민감 파일이라 AI가 복사할 수 없으므로 사용자에게 아래처럼 실행할 명령을 `bash` 코드 블록으로 준다 (경로는 실제 폴더로 채움, `env.json`이 없으면 SessionStart hook이 알려 줌)
     - `cp <원래 폴더>/env.json <worktree 경로>/`
     - 서명 파일은 `aab`·`apk` 빌드할 때만 필요
   - `flutter pub get`·빌드가 다시 만드는 파일(`android/local.properties`, `ios/Flutter/Generated.xcconfig` 등)은 복사하지 않는다
 - 복사나 실행이 권한·hook에 막히면 우회하지 않고, 사용자가 터미널에서 실행할 명령을 준다
+- worktree를 VS Code로 실행한 뒤 `pubspec.lock`·`.metadata`가 `pub upgrade`를 한 것처럼 바뀌거나, 잘못된 패키지 경로의 `MainActivity.kt`(`android/app/src/main/kotlin/com/atenb/vine_butler/`)가 생길 수 있다 (`flutter create .`와 같은 결과, 원인 미확인)
+  - 이번 작업이 패키지를 바꾸지 않았으면 커밋하지 않는다. 사용자에게 알린 뒤 `git restore pubspec.lock .metadata`, 생긴 파일 삭제, `flutter pub get --enforce-lockfile` 후 다시 검증한다
+  - 커밋 전 `git status`에서 이 파일들이 바뀌지 않았는지 확인한다
 - worktree에서 빌드한 데이터(Xcode DerivedData)는 worktree 정리 때 함께 지운다 (`task-release` 5-6)
 
 ## 커밋

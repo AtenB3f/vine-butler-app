@@ -199,6 +199,10 @@ Dart 코드를 작성·수정하기 전에 아래 문서를 확인할 것 (해�
 - 메인 세션은 조율만 한다
   - 사이드 세션이 다른 묶음 파일을 고쳐야 하면 사용자에게 묻고 맡을 세션을 정해 전달
   - 사용자가 머지했다고 알리면 `.claude/rules/git.md`의 "PR 머지 후"대로 확인
+  - 모든 묶음이 머지되면 마무리 전에 원래 폴더 `main`에서 `git pull` 후 빌드한다: `flutter pub get --enforce-lockfile` → `flutter build macos --debug --dart-define-from-file=env.json`
+    - 빌드가 실패하거나 macOS 앱이 까만 창이면 `build/*.dill`과 `.dart_tool/flutter_build`를 지우고 다시 빌드한다
+    - 빌드 후 `git status`로 `pubspec.lock`·`.metadata`·`android/` 변경이 생기지 않았는지 확인한다 (`.claude/rules/git.md` "worktree에서 빌드·실행")
+    - 빌드가 통과하면 사용자에게 알리고 아래 정리로 넘어간다
   - 모든 묶음이 끝나면 사이드 세션 기록을 `sessions/`로 옮겨 패턴을 집계하고, worktree·브랜치를 정리한다 (`task-release` 5-6)
 - 메인 세션 기록은 조율한 내용으로 남긴다 (코드를 안 바꿨으면 `analyze_first_pass: none`)
 
