@@ -48,6 +48,7 @@ mixin $SplashRoute on GoRouteData {
 }
 
 RouteBase get $mainShellRouteData => StatefulShellRouteData.$route(
+  navigatorContainerBuilder: MainShellRouteData.$navigatorContainerBuilder,
   factory: $MainShellRouteDataExtension._fromState,
   branches: [
     StatefulShellBranchData.$branch(

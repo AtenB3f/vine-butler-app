@@ -76,16 +76,25 @@ class _FindPropertyScreenState extends ConsumerState<FindPropertyScreen> {
             child: AppKeyboardScrollView(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
               focusedKey: _focusedKey,
-              child: FindPropertyContent(priceFocusNode: _priceFocusNode, priceKey: _priceKey),
+              child: _desktopWidth(440, FindPropertyContent(priceFocusNode: _priceFocusNode, priceKey: _priceKey)),
             ),
           ),
-          PriceKeypad.animated(
-            keypad: state.editingField == null ? null : _keypad(state, viewModel),
-            placeholder: _nextButton(viewModel),
+          _desktopWidth(
+            480,
+            PriceKeypad.animated(
+              keypad: state.editingField == null ? null : _keypad(state, viewModel),
+              placeholder: _nextButton(viewModel),
+            ),
           ),
         ],
       ),
     );
+  }
+
+  Widget _desktopWidth(double maxWidth, Widget child) {
+    if (!context.isDesktop) { return child; }
+
+    return Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child));
   }
 
   PriceKeypad _keypad(FindPropertyViewState state, FindPropertyVM viewModel) {
@@ -98,17 +107,21 @@ class _FindPropertyScreenState extends ConsumerState<FindPropertyScreen> {
   }
 
   Widget _nextButton(FindPropertyVM viewModel) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-      decoration: const BoxDecoration(
-        color: StateColor.white,
-        boxShadow: [AppShadow.top],
-      ),
-      child: FillButton(
-        type: FillButtonType.medium,
-        size: BoxButtonSize.large,
-        text: '다음',
-        onTap: () => viewModel.action(const FindPropertyAction.confirm()),
+    return AppOverflowClip(
+      sides: const [AppClipSide.top],
+      overflow: AppShadow.top.blurRadius * 2,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+        decoration: const BoxDecoration(
+          color: StateColor.white,
+          boxShadow: [AppShadow.top],
+        ),
+        child: FillButton(
+          type: FillButtonType.medium,
+          size: BoxButtonSize.large,
+          text: '다음',
+          onTap: () => viewModel.action(const FindPropertyAction.confirm()),
+        ),
       ),
     );
   }

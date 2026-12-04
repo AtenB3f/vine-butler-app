@@ -52,35 +52,48 @@ class _ApplyPropertyOwnerScreenState extends ConsumerState<ApplyPropertyOwnerScr
             child: AppKeyboardScrollView(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
               focusedKey: _focusedKey,
-              child: ApplyPropertyOwnerContent(
-                nameController: _nameController,
-                phoneController: _phoneController,
-                nameKey: _nameKey,
-                phoneKey: _phoneKey,
-                onFocus: _focus,
+              child: _desktopWidth(
+                440,
+                ApplyPropertyOwnerContent(
+                  nameController: _nameController,
+                  phoneController: _phoneController,
+                  nameKey: _nameKey,
+                  phoneKey: _phoneKey,
+                  onFocus: _focus,
+                ),
               ),
             ),
           ),
-          _nextButton(state, viewModel),
+          _desktopWidth(480, _nextButton(state, viewModel)),
         ],
       ),
     );
   }
 
   Widget _nextButton(ApplyPropertyOwnerViewState state, ApplyPropertyOwnerVM viewModel) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-      decoration: const BoxDecoration(
-        color: StateColor.white,
-        boxShadow: [AppShadow.top],
-      ),
-      child: FillButton(
-        type: state.isCompleted ? FillButtonType.medium : FillButtonType.gray,
-        size: BoxButtonSize.large,
-        text: '다음',
-        onTap: () => viewModel.action(const ApplyPropertyOwnerAction.next()),
+    return AppOverflowClip(
+      sides: const [AppClipSide.top],
+      overflow: AppShadow.top.blurRadius * 2,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+        decoration: const BoxDecoration(
+          color: StateColor.white,
+          boxShadow: [AppShadow.top],
+        ),
+        child: FillButton(
+          type: state.isCompleted ? FillButtonType.medium : FillButtonType.gray,
+          size: BoxButtonSize.large,
+          text: '다음',
+          onTap: () => viewModel.action(const ApplyPropertyOwnerAction.next()),
+        ),
       ),
     );
+  }
+
+  Widget _desktopWidth(double maxWidth, Widget child) {
+    if (!context.isDesktop) { return child; }
+
+    return Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child));
   }
 
   void _focus(GlobalKey key, bool isFocus) {

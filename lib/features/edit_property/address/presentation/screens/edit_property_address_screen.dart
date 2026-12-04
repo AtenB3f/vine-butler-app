@@ -80,11 +80,11 @@ class _EditPropertyAddressScreenState extends ConsumerState<EditPropertyAddressS
       onRightTap: () => _viewModel.action(const EditPropertyAddressAction.saveDetail()),
       body: switch (state.step) {
         EditPropertyAddressStep.detail => _scrollView(content),
-        EditPropertyAddressStep.search => content,
+        EditPropertyAddressStep.search => _desktopWidth(480, content),
         EditPropertyAddressStep.confirm => Column(
             children: [
               Expanded(child: _scrollView(content)),
-              _confirmButtons(state),
+              _desktopWidth(480, _confirmButtons(state)),
             ],
           ),
       },
@@ -95,33 +95,43 @@ class _EditPropertyAddressScreenState extends ConsumerState<EditPropertyAddressS
     return AppKeyboardScrollView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
       focusedKey: _focusedKey,
-      child: child,
+      child: _desktopWidth(440, child),
     );
   }
 
+  Widget _desktopWidth(double maxWidth, Widget child) {
+    if (!context.isDesktop) { return child; }
+
+    return Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child));
+  }
+
   Widget _confirmButtons(EditPropertyAddressViewState state) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-      decoration: const BoxDecoration(
-        color: StateColor.white,
-        boxShadow: [AppShadow.top],
-      ),
-      child: Column(
-        spacing: 6,
-        children: [
-          FillButton(
-            type: FillButtonType.gray,
-            size: BoxButtonSize.large,
-            text: '다시 입력',
-            onTap: () => _viewModel.action(const EditPropertyAddressAction.retry()),
-          ),
-          FillButton(
-            type: state.isLocate ? FillButtonType.medium : FillButtonType.gray,
-            size: BoxButtonSize.large,
-            text: '저장',
-            onTap: () => _viewModel.action(const EditPropertyAddressAction.saveAddress()),
-          ),
-        ],
+    return AppOverflowClip(
+      sides: const [AppClipSide.top],
+      overflow: AppShadow.top.blurRadius * 2,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+        decoration: const BoxDecoration(
+          color: StateColor.white,
+          boxShadow: [AppShadow.top],
+        ),
+        child: Column(
+          spacing: 6,
+          children: [
+            FillButton(
+              type: FillButtonType.gray,
+              size: BoxButtonSize.large,
+              text: '다시 입력',
+              onTap: () => _viewModel.action(const EditPropertyAddressAction.retry()),
+            ),
+            FillButton(
+              type: state.isLocate ? FillButtonType.medium : FillButtonType.gray,
+              size: BoxButtonSize.large,
+              text: '저장',
+              onTap: () => _viewModel.action(const EditPropertyAddressAction.saveAddress()),
+            ),
+          ],
+        ),
       ),
     );
   }

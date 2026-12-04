@@ -89,12 +89,18 @@ class _EditPropertyBasicFormState extends ConsumerState<_EditPropertyBasicForm> 
           child: AppKeyboardScrollView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
             focusedKey: _focusedKey,
-            child: EditPropertyBasicContent(id: widget.id, onFocus: _focus),
+            child: _desktopWidth(440, EditPropertyBasicContent(id: widget.id, onFocus: _focus)),
           ),
         ),
-        PriceKeypad.animated(keypad: editingField == null ? null : _keypad(state, editingField)),
+        _desktopWidth(480, PriceKeypad.animated(keypad: editingField == null ? null : _keypad(state, editingField))),
       ],
     );
+  }
+
+  Widget _desktopWidth(double maxWidth, Widget child) {
+    if (!context.isDesktop) { return child; }
+
+    return Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child));
   }
 
   PriceKeypad _keypad(EditPropertyBasicViewState state, EditPropertyPriceField field) {

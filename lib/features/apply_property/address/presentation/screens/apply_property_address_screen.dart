@@ -60,40 +60,50 @@ class _ApplyPropertyAddressScreenState extends ConsumerState<ApplyPropertyAddres
                 ? AppKeyboardScrollView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
                     focusedKey: _focusedKey,
-                    child: content,
+                    child: _desktopWidth(440, content),
                   )
-                : content,
+                : _desktopWidth(480, content),
           ),
-          _buttons(state, viewModel),
+          _desktopWidth(480, _buttons(state, viewModel)),
         ],
       ),
     );
   }
 
+  Widget _desktopWidth(double maxWidth, Widget child) {
+    if (!context.isDesktop) { return child; }
+
+    return Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child));
+  }
+
   Widget _buttons(ApplyPropertyAddressViewState state, ApplyPropertyAddressVM viewModel) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-      decoration: const BoxDecoration(
-        color: StateColor.white,
-        boxShadow: [AppShadow.top],
-      ),
-      child: Column(
-        spacing: 6,
-        children: [
-          if (state.isMapVisible)
+    return AppOverflowClip(
+      sides: const [AppClipSide.top],
+      overflow: AppShadow.top.blurRadius * 2,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+        decoration: const BoxDecoration(
+          color: StateColor.white,
+          boxShadow: [AppShadow.top],
+        ),
+        child: Column(
+          spacing: 6,
+          children: [
+            if (state.isMapVisible)
+              FillButton(
+                type: FillButtonType.gray,
+                size: BoxButtonSize.large,
+                text: '다시 입력',
+                onTap: () => viewModel.action(const ApplyPropertyAddressAction.reset()),
+              ),
             FillButton(
-              type: FillButtonType.gray,
+              type: state.isLocate ? FillButtonType.medium : FillButtonType.gray,
               size: BoxButtonSize.large,
-              text: '다시 입력',
-              onTap: () => viewModel.action(const ApplyPropertyAddressAction.reset()),
+              text: '다음',
+              onTap: () => viewModel.action(const ApplyPropertyAddressAction.next()),
             ),
-          FillButton(
-            type: state.isLocate ? FillButtonType.medium : FillButtonType.gray,
-            size: BoxButtonSize.large,
-            text: '다음',
-            onTap: () => viewModel.action(const ApplyPropertyAddressAction.next()),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

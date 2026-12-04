@@ -110,6 +110,7 @@ class VineButlerApp extends StatelessWidget {
           selectionHandleColor: MainColor.medium,
         ),
         datePickerTheme: AppPickerTheme.date,
+        pageTransitionsTheme: AppPageTransition.theme,
       ),
       routerConfig: appRouter,
       builder: (context, child) {
