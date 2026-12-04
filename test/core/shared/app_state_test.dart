@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,14 +22,7 @@ import 'package:vine_butler/features/property_list/viewmodel/property_list_vm.da
 import 'package:vine_butler/features/map/viewmodel/map_vm.dart';
 
 import '../../helpers/fakes/fake_property_repository.dart';
-
-Future<void> _loadFonts() async {
-  final loader = FontLoader('Pretendard');
-  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    loader.addFont(rootBundle.load('assets/fonts/Pretendard-$weight.otf'));
-  }
-  await loader.load();
-}
+import '../../helpers/golden.dart';
 
 Property _property(String id, String detail) {
   return Property(
@@ -78,7 +70,7 @@ class _FakeAppSettingsRepository implements AppSettingsRepository {
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadAppFonts);
 
   final handle = find.byWidgetPredicate((widget) => widget is MouseRegion && widget.cursor == SystemMouseCursors.resizeLeftRight);
 
@@ -93,7 +85,7 @@ void main() {
 
   Future<({ValueNotifier<Widget> page, ProviderContainer container, void Function() emit})> pumpApp(WidgetTester tester, _FakeAppSettingsRepository settings) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.physicalSize = desktopSize;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
