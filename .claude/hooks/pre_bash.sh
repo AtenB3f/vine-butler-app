@@ -25,6 +25,26 @@ has() {
 
 git_sub='git( +-C +[^ ]+)*'
 
+secret_cmd=$(printf '%s' "$cmd" | sed -E 's/--dart-define-from-file[= ]+env\.json//g')
+home_dir='(~|\$HOME|\$\{HOME\}|%USERPROFILE%|\$env:USERPROFILE|/Users/[^/[:space:]]+|/home/[^/[:space:]]+|[A-Za-z]:[\/]+Users[\/]+[^\/[:space:]]+|/[A-Za-z]/Users/[^/[:space:]]+)'
+secret_dir="${home_dir}[\\/]+(Documents|Downloads)([^a-z0-9_]|$)"
+secret_file='(^|[^A-Za-z0-9_.-])(env\.json|key\.properties)([^A-Za-z0-9_.-]|$)|\.(jks|keystore)([^A-Za-z0-9_]|$)|(^|[^A-Za-z0-9_])\.ssh([^A-Za-z0-9_]|$)|Library[\/]+Keychains|\.keychain(-db)?([^A-Za-z0-9_]|$)'
+keychain_cmd='(^|[;&|(]|&&|\|\|)[[:space:]]*(sudo +)?security +(find-(generic|internet|certificate)-password|find-certificate|find-identity|dump-keychain|export|unlock-keychain|delete-[a-z-]+|add-[a-z-]+-password|set-keychain-[a-z-]+)'
+
+if printf '%s' "$secret_cmd" | grep -Eiq "$secret_dir" || printf '%s' "$secret_cmd" | grep -Eq "$secret_file" || has "$keychain_cmd"; then
+  respond deny "민감 파일·폴더 접근 금지: env.json, 서명 키(key.properties·*.jks), ~/.ssh, ~/Documents, ~/Downloads, 키체인(Library/Keychains, security 명령). 내용이 필요하면 사용자에게 대화창에 붙여 넣어 달라고 요청할 것 (CLAUDE.md \"하지 말아야 할 것\")" secret-path
+fi
+
+del_sub='(^|[;&|(]|&&|\|\|)[[:space:]]*(sudo +)?(rm|rmdir|mv)( +[^;&|]*)? +'
+del_end='[\/]?["'"'"']?( |;|&|\||\)|$)'
+
+if has "${git_sub} +clean( +[^;&|]*)? +-[A-Za-z]*[xX]" \
+  || has "${del_sub}[\"']?(\.\.?[\/])*(key|android)${del_end}" \
+  || has "${del_sub}[\"']?${home_dir}${del_end}" \
+  || { has "find .*(-delete|-exec +rm)" && has "\.(properties|json)"; }; then
+  respond deny "서명 키·env.json이 들어 있는 폴더나 gitignore 파일을 지우는 명령 금지 (git clean -x, key·android 폴더, 홈 폴더, find -delete). 지워야 하면 사용자에게 직접 요청할 것 (CLAUDE.md \"하지 말아야 할 것\")" secret-delete
+fi
+
 if has "${git_sub} +add( +[^;&|]*)? +(-A|--all|\.)( |;|&|\||$)"; then
   respond deny "git add -A / --all / . 금지. 커밋할 파일을 하나씩 지정해 add할 것 (.claude/rules/git.md)" git-add-all
 fi

@@ -1,5 +1,27 @@
 {
   "enabledPlugins": {},
+  "permissions": {
+    "deny": [
+      "Read(**/env.json)",
+      "Edit(**/env.json)",
+      "Read(**/key.properties)",
+      "Edit(**/key.properties)",
+      "Read(**/*.jks)",
+      "Edit(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Edit(**/*.keystore)",
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/Documents/**)",
+      "Edit(~/Documents/**)",
+      "Read(~/Downloads/**)",
+      "Edit(~/Downloads/**)",
+      "Read(~/Library/Keychains/**)",
+      "Edit(~/Library/Keychains/**)",
+      "Read(//Library/Keychains/**)",
+      "Edit(//Library/Keychains/**)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
