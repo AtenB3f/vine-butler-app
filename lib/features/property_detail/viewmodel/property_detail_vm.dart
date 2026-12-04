@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/core/di/providers.dart';
 import 'package:vine_butler/core/network/api_env.dart';
+import 'package:vine_butler/domain/repository/image_storage.dart';
+import 'package:vine_butler/domain/usecase/blog_usecase.dart';
+import 'package:vine_butler/domain/usecase/property_usecase.dart';
 import 'package:vine_butler/features/property_detail/presentation/view_state/property_detail_view_state.dart';
 
 final propertyDetailVMProvider =
@@ -28,6 +31,10 @@ class _Delete extends PropertyDetailAction {
 
 class PropertyDetailVM extends Notifier<PropertyDetailViewState> {
   PropertyDetailVM(this.id);
+
+  late final PropertyUseCase _propertyUseCase = ref.read(propertyUseCaseProvider);
+  late final BlogUseCase _blogUseCase = ref.read(blogUseCaseProvider);
+  late final ImageStorage _imageStorage = ref.read(imageStorageProvider);
 
   final String id;
 
@@ -60,19 +67,19 @@ class PropertyDetailVM extends Notifier<PropertyDetailViewState> {
   }
 
   Future<void> _fetch() async {
-    final property = await ref.read(propertyUseCaseProvider).get(id);
+    final property = await _propertyUseCase.get(id);
 
     if (!ref.mounted) { return; }
 
     state = property == null
         ? state.copyWith(status: PropertyDetailStatus.notFound)
-        : state.copyWith(data: PropertyDetailData.fromDomain(property, imagePath: ref.read(imageStorageProvider).path), status: PropertyDetailStatus.loaded);
+        : state.copyWith(data: PropertyDetailData.fromDomain(property, imagePath: _imageStorage.path), status: PropertyDetailStatus.loaded);
   }
 
   Future<void> _checkWritable() async {
     if (!ApiEnv.isAiEnabled) { return; }
 
-    final isAuthorized = await ref.read(blogUseCaseProvider).isAuthorized();
+    final isAuthorized = await _blogUseCase.isAuthorized();
 
     if (!ref.mounted) { return; }
 
@@ -81,7 +88,7 @@ class PropertyDetailVM extends Notifier<PropertyDetailViewState> {
 
   Future<void> _delete() async {
     try {
-      await ref.read(propertyUseCaseProvider).delete(id);
+      await _propertyUseCase.delete(id);
 
       if (!ref.mounted) { return; }
 

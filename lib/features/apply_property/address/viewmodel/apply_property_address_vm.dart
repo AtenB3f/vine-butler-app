@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vine_butler/core/di/providers.dart';
 import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/domain/exception/api_exception.dart';
+import 'package:vine_butler/domain/usecase/address_usecase.dart';
 import 'package:vine_butler/features/apply_property/address/presentation/view_state/apply_property_address_view_state.dart';
 
 final applyPropertyAddressVMProvider = NotifierProvider.autoDispose<ApplyPropertyAddressVM, ApplyPropertyAddressViewState>(
@@ -64,6 +65,8 @@ class _InputDetail extends ApplyPropertyAddressAction {
 }
 
 class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
+  late final AddressUseCase _addressUseCase = ref.read(addressUseCaseProvider);
+
   static const _debounceDuration = Duration(milliseconds: 500);
   static const _errorMessage = '주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
   static const _locateErrorMessage = '주소 위치를 찾지 못했어요. 다시 입력해 주세요.';
@@ -143,7 +146,7 @@ class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
 
   Future<void> _fetch(String query, int requestId) async {
     try {
-      final result = await ref.read(addressUseCaseProvider).search(query);
+      final result = await _addressUseCase.search(query);
 
       if (requestId != _requestId) { return; }
 
@@ -168,7 +171,7 @@ class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
 
   Future<void> _fetchNextPage(String query, int page, int requestId) async {
     try {
-      final result = await ref.read(addressUseCaseProvider).search(query, page: page);
+      final result = await _addressUseCase.search(query, page: page);
 
       if (requestId != _requestId) { return; }
 
@@ -187,7 +190,7 @@ class ApplyPropertyAddressVM extends Notifier<ApplyPropertyAddressViewState> {
 
   Future<void> _locate(AddressResultViewState address, int requestId) async {
     try {
-      final located = await ref.read(addressUseCaseProvider).locate(address.source);
+      final located = await _addressUseCase.locate(address.source);
 
       if (requestId != _requestId) { return; }
 

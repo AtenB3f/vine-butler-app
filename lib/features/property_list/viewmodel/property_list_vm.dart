@@ -6,6 +6,8 @@ import 'package:vine_butler/core/di/providers.dart';
 import 'package:vine_butler/core/router/app_router.dart';
 import 'package:vine_butler/domain/model/property.dart';
 import 'package:vine_butler/domain/property_type.dart';
+import 'package:vine_butler/domain/repository/image_storage.dart';
+import 'package:vine_butler/domain/usecase/property_usecase.dart';
 import 'package:vine_butler/features/property_filter/presentation/view_state/property_filter_view_state.dart';
 import 'package:vine_butler/features/property_list/presentation/view_state/property_list_item_view_state.dart';
 import 'package:vine_butler/features/property_list/presentation/view_state/property_preview_view_state.dart';
@@ -125,6 +127,9 @@ class _ChangeMedia extends PropertyListAction {
 }
 
 class PropertyListVM extends Notifier<PropertyListViewState> {
+  late final PropertyUseCase _propertyUseCase = ref.read(propertyUseCaseProvider);
+  late final ImageStorage _imageStorage = ref.read(imageStorageProvider);
+
   static const List<PropertyTransactionType> transactionTypeOptions = [
     PropertyTransactionType.rent,
     PropertyTransactionType.depositOnly,
@@ -186,7 +191,7 @@ class PropertyListVM extends Notifier<PropertyListViewState> {
     final condition = target.filter.toCondition(target.query);
 
     _subscription?.cancel();
-    _subscription = ref.read(propertyUseCaseProvider).watchFilter(condition).listen((properties) {
+    _subscription = _propertyUseCase.watchFilter(condition).listen((properties) {
       final isSelectRemoved = state.selectId != null && properties.every((property) => property.id != state.selectId);
 
       state = state.copyWith(
@@ -211,12 +216,12 @@ class PropertyListVM extends Notifier<PropertyListViewState> {
   
   // Desktop Only
   Future<void> _fetchPreview(String id) async {
-    final property = await ref.read(propertyUseCaseProvider).get(id);
+    final property = await _propertyUseCase.get(id);
 
     if (!ref.mounted || state.selectId != id) { return; }
 
     state = property == null
         ? state.copyWith(selectId: () => null, preview: () => null)
-        : state.copyWith(preview: () => PropertyPreviewViewState.fromDomain(property, imagePath: ref.read(imageStorageProvider).path));
+        : state.copyWith(preview: () => PropertyPreviewViewState.fromDomain(property, imagePath: _imageStorage.path));
   }
 }
