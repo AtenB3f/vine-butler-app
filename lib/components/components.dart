@@ -3,6 +3,7 @@ export 'color.dart';
 export 'extensions/color_extension.dart';
 export 'font.dart';
 export 'image.dart';
+export 'page_transition.dart';
 export 'picker.dart';
 export 'responsive.dart';
 export 'widgets/buttons/button_size.dart';
