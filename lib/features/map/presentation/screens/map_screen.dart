@@ -69,6 +69,7 @@ class MapScreen extends ConsumerWidget {
         viewState: DesktopSplitViewState(
           sideWidth: appStateRef.watch(appStateProvider.select((state) => state.windowSideWidth)),
           type: selectedId != null ? DesktopSplitType.two : DesktopSplitType.one,
+          isContentResizeAnimated: false,
         ),
         onResize: (width) => appStateRef.read(appStateProvider.notifier).action(AppStateAction.windowSideWidth(width)),
         onResizeEnd: () => appStateRef.read(appStateProvider.notifier).action(const AppStateAction.saveWindowSideWidth()),

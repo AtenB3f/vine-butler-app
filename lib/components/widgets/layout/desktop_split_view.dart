@@ -57,7 +57,8 @@ class _DesktopSplitViewState extends State<DesktopSplitView> {
           duration: _duration,
           curve: Curves.easeInOut,
           builder: (context, progress, _) {
-            final contentWidth = totalWidth - sideWidth * progress;
+            final contentWidth = _contentWidth(progress, sideWidth, totalWidth);
+            final sideOffset = viewState.isContentResizeAnimated ? 0.0 : sideWidth * (1 - progress);
             final isResizable = progress == 1 && totalWidth > viewState.minWidth * 2;
 
             return Stack(
@@ -73,7 +74,7 @@ class _DesktopSplitViewState extends State<DesktopSplitView> {
                             alignment: Alignment.centerLeft,
                             minWidth: sideWidth,
                             maxWidth: sideWidth,
-                            child: lastSide,
+                            child: Transform.translate(offset: Offset(sideOffset, 0), child: lastSide),
                           ),
                         ),
                       ),
@@ -93,6 +94,14 @@ class _DesktopSplitViewState extends State<DesktopSplitView> {
         );
       },
     );
+  }
+
+  double _contentWidth(double progress, double sideWidth, double totalWidth) {
+    final viewState = widget.viewState;
+
+    if (viewState.isContentResizeAnimated) { return totalWidth - sideWidth * progress; }
+
+    return viewState.type == DesktopSplitType.two || progress > 0 ? totalWidth - sideWidth : totalWidth;
   }
 
   Widget _handle(double sideWidth, double totalWidth) {
