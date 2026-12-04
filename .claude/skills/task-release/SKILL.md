@@ -47,6 +47,15 @@ description: 작업 타입 5. git, 빌드 및 배포 관리. 버전 올리기, �
 - 머지된 브랜치 목록을 보여 준다 (`git branch --merged main`, `git worktree list`)
 - 사용자가 고른 것만 지운다: `git branch -d`, `git worktree remove`, 원격은 `git push origin --delete <브랜치>` (**실행 전 승인**)
 - `git branch -D`, `--force`는 쓰지 않는다. 필요하면 이유를 말하고 사용자에게 맡긴다
+- worktree를 지운 뒤 그 worktree에서 빌드한 Xcode DerivedData(`~/Library/Developer/Xcode/DerivedData/Runner-*`)를 정리한다 (macOS)
+  - `dart run tool/clean_worktree_build.dart`로 지울 목록과 용량을 보여 준다
+    - 지울 것: `info.plist`의 `WorkspacePath`가 없어진 worktree(`.claude/worktrees/<이름>/`)를 가리키는 폴더, `info.plist`가 없는 폴더
+    - 남아 있는 worktree의 DerivedData도 지우려면 worktree 이름을 인자로 넘긴다 (여러 개 가능)
+    - 원래 폴더를 가리키는 폴더는 목록에 나오지 않고 지우지 않는다
+  - 사용자가 승인하면 같은 인자에 `--delete`를 붙여 지운다 (**영구 삭제, 실행 전 승인**)
+  - 메인 세션이 사이드 세션 worktree 여러 개를 정리할 때도 worktree를 모두 지운 뒤 한 번만 실행한다
+  - worktree의 `build/`·`.dart_tool/`은 worktree와 함께 지워진다. 남겨 둔 worktree의 것은 지우지 않는다
+  - `~/.gradle`은 다른 프로젝트와 같이 쓰는 캐시라 정리 대상이 아니다
 
 ## 5-7. 마무리
 - `docs/roadmap/v<버전>.md`에 배포한 항목을 체크(`- [x]`)한다
