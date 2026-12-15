@@ -220,19 +220,19 @@ ref.read(propertyListVMProvider.notifier).action(PropertyListAction.search(query
 
 ## 로드맵
 
-로컬 앱으로 먼저 MVP를 출시해 실사용 피드백을 받고, 데스크톱 → AI API 기능 연동 → 백엔드 순으로 확장합니다.
+로컬 앱으로 먼저 MVP를 출시해 실사용 피드백을 받고, 데스크톱 → 백엔드(로그인)·AI 글쓰기 서버 전환 → 사진·녹음 AI 등록·동기화 순으로 확장합니다.
 
 | 버전 | 상태 | 내용 |
 |---|---|---|
-| 1.0.0 | App Store 출시 | 매물 등록·검색·상세·지도, 로컬 저장, iOS·Android 스토어 출시 |
-| [1.1.0](docs/roadmap/v1.1.0.md) | App Store 출시, Google Play 비공개 테스트 | 금액 입력 키패드, 사진 크게 보기, 현재 위치 기준 지도, zoom별 마커 제한 |
+| 1.0.0 | 완료 | 매물 등록·검색·상세·지도, 로컬 저장, iOS·Android 스토어 출시 |
+| [1.1.0](docs/roadmap/v1.1.0.md) | 완료 | 금액 입력 키패드, 사진 크게 보기, 현재 위치 기준 지도, zoom별 마커 제한 |
 | [1.2.0](docs/roadmap/v1.2.0.md) | 완료 | 데스크톱 UI, Windows 배포·Velopack 자동 업데이트, macOS App Store 배포 |
-| [1.3.0](docs/roadmap/v1.3.0.md) | 예정 | 리팩터링·UI 개선 |
-| [1.4.0](docs/roadmap/v1.4.0.md) | 예정 | (데스크톱) 사진·녹음 파일 AI 분석으로 매물 등록, 매물 소개 블로그 글 AI 작성 |
-| [2.0.0](docs/roadmap/v2.0.0.md) | 예정 | 백엔드 연동, 회원가입·로그인, 서버 저장, 인앱결제 |
-| [2.1.0](docs/roadmap/v2.1.0.md) | 예정 | 로컬 ↔ 서버 데이터 동기화 |
-| [2.2.0](docs/roadmap/v2.2.0.md) | 예정 | 1.4.0 AI 기능 모바일 적용 |
-| [2.3.0](docs/roadmap/v2.3.0.md) | 예정 | 관리자 권한용 외부 매물 데이터 표시 |
+| [1.3.0](docs/roadmap/v1.3.0.md) | 완료 | 리팩터링·UI 개선 |
+| [2.0.0](docs/roadmap/v2.0.0.md) | 예정 | 회원가입·로그인, AI 블로그 글쓰기 서버 전환 (Windows·Android 비공개 테스터) |
+| [2.1.0](docs/roadmap/v2.1.0.md) | 예정 | (내부 기능) 사진·녹음 파일 AI 매물 등록, 백엔드 CRUD, 로컬 ↔ 서버 데이터 동기화 |
+| [2.2.0](docs/roadmap/v2.2.0.md) | 예정 | 인앱결제, 개인정보·스토어, 리팩터링·자잘한 항목 |
+| [2.3.0](docs/roadmap/v2.3.0.md) | 예정 | 2.0.0·2.1.0 AI 기능 모바일 적용 |
+| [2.4.0](docs/roadmap/v2.4.0.md) | 예정 | 관리자 권한용 외부 매물 데이터 표시 |
 
 <br>
 
