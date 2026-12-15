@@ -31,36 +31,36 @@ class JusoResponseDto {
 
 class JusoAddressDto {
   const JusoAddressDto({
-    required this.roadAddr,
-    required this.roadAddrPart1,
-    required this.jibunAddr,
-    required this.zipNo,
-    required this.siNm,
-    required this.sggNm,
-    required this.emdNm,
-    required this.bdNm,
+    required this.roadAddress,
+    required this.baseRoadAddress,
+    required this.lotAddress,
+    required this.zipCode,
+    required this.sido,
+    required this.sigungu,
+    required this.dongMyeon,
+    required this.buildingName,
   });
 
   factory JusoAddressDto.fromJson(Map<String, dynamic> json) {
     String read(String key) => '${json[key] ?? ''}';
     return JusoAddressDto(
-      roadAddr: read('roadAddr'),
-      roadAddrPart1: read('roadAddrPart1'),
-      jibunAddr: read('jibunAddr'),
-      zipNo: read('zipNo'),
-      siNm: read('siNm'),
-      sggNm: read('sggNm'),
-      emdNm: read('emdNm'),
-      bdNm: read('bdNm'),
+      roadAddress: read('roadAddr'),
+      baseRoadAddress: read('roadAddrPart1'),
+      lotAddress: read('jibunAddr'),
+      zipCode: read('zipNo'),
+      sido: read('siNm'),
+      sigungu: read('sggNm'),
+      dongMyeon: read('emdNm'),
+      buildingName: read('bdNm'),
     );
   }
 
-  final String roadAddr;
-  final String roadAddrPart1;
-  final String jibunAddr;
-  final String zipNo;
-  final String siNm;
-  final String sggNm;
-  final String emdNm;
-  final String bdNm;
+  final String roadAddress;
+  final String baseRoadAddress;
+  final String lotAddress;
+  final String zipCode;
+  final String sido;
+  final String sigungu;
+  final String dongMyeon;
+  final String buildingName;
 }
