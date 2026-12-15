@@ -4,13 +4,13 @@ import 'package:vine_butler/domain/model/address_candidate.dart';
 extension JusoAddressMapper on JusoAddressDto {
   AddressCandidate toDomain() {
     return AddressCandidate(
-      zipCode: zipNo,
-      roadAddress: roadAddr,
-      baseRoadAddress: roadAddrPart1,
-      lotAddress: jibunAddr,
-      sido: siNm,
-      sigungu: sggNm,
-      dongMyeon: emdNm,
+      zipCode: zipCode,
+      roadAddress: roadAddress,
+      baseRoadAddress: baseRoadAddress,
+      lotAddress: lotAddress,
+      sido: sido,
+      sigungu: sigungu,
+      dongMyeon: dongMyeon,
     );
   }
 }
