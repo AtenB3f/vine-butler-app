@@ -14,6 +14,7 @@ const bundangCandidate = AddressCandidate(
   sido: '경기도',
   sigungu: '성남시 분당구',
   dongMyeon: '정자동',
+  buildingName: 'NAVER그린팩토리',
 );
 
 const gangnamAddress = Address(

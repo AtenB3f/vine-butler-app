@@ -135,6 +135,7 @@ void main() {
       expect(candidate.sido, '경기도');
       expect(candidate.sigungu, '성남시 분당구');
       expect(candidate.dongMyeon, '정자동');
+      expect(candidate.buildingName, 'NAVER그린팩토리');
     });
 
     for (final code in ['E0005', 'E0006', 'E0008', 'E0009', 'E0010', 'E0011', 'E0012', 'E0013', 'E0015']) {

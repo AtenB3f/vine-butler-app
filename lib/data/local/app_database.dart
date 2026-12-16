@@ -23,14 +23,16 @@ class AppDatabase extends _$AppDatabase {
   ///
   /// - `1`: 매물, 매물 사진 테이블
   /// - `2`: 매물 블로그 포스트 테이블 추가
+  /// - `3`: 매물 `buildingName` 컬럼 추가
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
           if (from < 2) { await m.createTable(propertyBlogPostTable); }
+          if (from < 3) { await m.addColumn(propertyTable, propertyTable.buildingName); }
         },
         beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
       );
