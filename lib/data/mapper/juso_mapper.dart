@@ -11,6 +11,7 @@ extension JusoAddressMapper on JusoAddressDto {
       sido: sido,
       sigungu: sigungu,
       dongMyeon: dongMyeon,
+      buildingName: buildingName,
     );
   }
 }

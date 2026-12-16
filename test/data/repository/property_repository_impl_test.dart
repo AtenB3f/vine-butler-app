@@ -29,6 +29,7 @@ Property _property(String id, {List<PropertyImage> images = const []}) {
       sido: '서울특별시',
       sigungu: '강남구',
       dongMyeon: '역삼동',
+      buildingName: '역삼타워',
       latitude: 37.5006,
       longitude: 127.0364,
     ),
@@ -151,6 +152,14 @@ void main() {
 
     expect(saved!.syncedAt, DateTime(2020));
     expect(saved.needsSync, isTrue);
+  });
+
+  test('건물명을 저장하고 다시 읽는다', () async {
+    await repository.save(_property('a'));
+
+    final saved = await repository.getById('a');
+
+    expect(saved!.address.buildingName, '역삼타워');
   });
 
   test('동기화된 매물을 삭제하면 동기화 필요 상태가 된다', () async {
